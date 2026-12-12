@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Основні методи обчислення невизначених інтегралів — інтерактивна візуалізація</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#101C2B; --teal:#1F5260; --gold:#D5B66B; --milk:#F3F1EB;
+  --card:#FBFAF7; --ink:#1c2632; --muted:#5f6c78; --line:rgba(16,28,43,.11);
+  --rose:#B5838D; --sky:#6D9DC5; --sage:#8FB996; --peach:#E0A97D;
+  --side:276px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--milk);color:var(--ink);line-height:1.62;font-size:15.5px}
+h1,h2,h3,h4{font-family:"Cormorant Garamond",Georgia,serif;color:var(--navy);line-height:1.2;margin:.2em 0 .5em}
+h2{font-size:2.15rem;font-weight:700}
+h3{font-size:1.5rem;font-weight:700;color:var(--teal)}
+h4{font-size:1.22rem;font-weight:700}
+p{margin:.55em 0}
+a{color:var(--teal)}
+
+/* ---------- sidebar ---------- */
+.sidebar{position:fixed;top:0;bottom:0;left:0;width:var(--side);background:linear-gradient(185deg,#101C2B 0%,#13283a 70%,#1a3442 100%);color:var(--milk);display:flex;flex-direction:column;z-index:60;overflow-y:auto}
+.brand{padding:22px 20px 16px;border-bottom:1px solid rgba(213,182,107,.22);text-align:center}
+.logo-wrap{width:118px;height:118px;margin:0 auto 10px;border-radius:50%;overflow:hidden;background:transparent;box-shadow:0 0 0 2px rgba(213,182,107,.55),0 10px 30px rgba(0,0,0,.35)}
+.logo-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.logo-wrap svg{width:100%;height:100%;display:none}
+.brand .t1{font-family:"Cormorant Garamond",serif;font-size:1.32rem;font-weight:700;color:#fff;line-height:1.15}
+.brand .t2{font-size:.72rem;letter-spacing:.22em;color:var(--gold);margin-top:6px}
+.nav{padding:12px 0;flex:1}
+.nav a{display:flex;gap:12px;align-items:center;padding:10px 18px 10px 16px;color:rgba(243,241,235,.78);text-decoration:none;border-left:3px solid transparent;font-size:14.3px;line-height:1.3;transition:background .2s,color .2s}
+.nav-group{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(213,182,107,.75);padding:14px 18px 6px;font-weight:700}
+.nav a:hover{background:rgba(243,241,235,.06);color:#fff}
+.nav a .num{width:27px;height:27px;border-radius:50%;border:1px solid rgba(213,182,107,.55);display:grid;place-items:center;font-size:12px;color:var(--gold);flex:none;font-weight:700}
+.nav a.active{background:rgba(213,182,107,.13);color:#fff;border-left-color:var(--gold)}
+.nav a.active .num{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.side-foot{padding:14px 18px 20px;font-size:.72rem;letter-spacing:.2em;color:rgba(213,182,107,.8);text-align:center;border-top:1px solid rgba(213,182,107,.18)}
+.progress-mini{height:4px;background:rgba(243,241,235,.12);border-radius:3px;margin:10px 18px 0;overflow:hidden}
+.progress-mini i{display:block;height:100%;width:12.5%;background:var(--gold);transition:width .4s}
+
+.topbar{display:none}
+.scrim{display:none}
+main{margin-left:var(--side);padding:30px 42px 70px;max-width:1220px}
+
+@media (max-width:940px){
+  .sidebar{transform:translateX(-100%);transition:transform .3s ease;width:min(86vw,300px)}
+  .sidebar.open{transform:none;box-shadow:10px 0 40px rgba(0,0,0,.35)}
+  .scrim.show{display:block;position:fixed;inset:0;background:rgba(16,28,43,.45);z-index:55}
+  .topbar{display:flex;align-items:center;gap:12px;position:fixed;top:0;left:0;right:0;height:58px;background:var(--navy);color:var(--milk);z-index:50;padding:0 14px;box-shadow:0 2px 14px rgba(0,0,0,.2)}
+  .topbar button{background:transparent;border:1px solid rgba(213,182,107,.55);color:var(--gold);border-radius:10px;padding:7px 12px;font-size:15px;font-weight:600;cursor:pointer}
+  .topbar .tt{font-family:"Cormorant Garamond",serif;font-size:1.1rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{margin-left:0;padding:76px 14px 50px}
+  h2{font-size:1.75rem}
+}
+
+/* ---------- panels & cards ---------- */
+.panel{display:none;scroll-margin-top:72px}
+.panel.active{display:block;animation:fadeUp .5s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sec-head{margin-bottom:8px}
+.kicker{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:#a88a3f;font-weight:700}
+.lead{color:var(--muted);max-width:860px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;margin:18px 0;box-shadow:0 1px 2px rgba(16,28,43,.04),0 10px 28px rgba(16,28,43,.05)}
+@media(max-width:600px){.card{padding:16px 14px;border-radius:14px}}
+.card.dark{background:linear-gradient(135deg,#101C2B,#1F5260);color:var(--milk);border:none}
+.card.dark h3,.card.dark h4{color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:980px){.grid2,.grid3{grid-template-columns:1fr}}
+.grid2>.card,.grid3>.card{margin:0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.toc a{font-size:13px;padding:6px 12px;border-radius:999px;background:rgba(31,82,96,.08);color:var(--teal);text-decoration:none;font-weight:600}
+.toc a:hover{background:rgba(31,82,96,.16)}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 2px;margin:.7em 0}
+.mathbox{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.callout{border-left:4px solid var(--gold);background:rgba(213,182,107,.13);padding:12px 16px;border-radius:0 12px 12px 0;margin:12px 0}
+.callout.teal{border-left-color:var(--teal);background:rgba(31,82,96,.08)}
+.callout.rose{border-left-color:var(--rose);background:rgba(181,131,141,.12)}
+.formula-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:10px;margin-top:10px}
+.formula-grid div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center;overflow-x:auto}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+@media(max-width:600px){.types{grid-template-columns:1fr}}
+.type{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;border-top:4px solid var(--teal)}
+.type:nth-child(2){border-top-color:var(--gold)}
+.type:nth-child(3){border-top-color:var(--rose)}
+.type:nth-child(4){border-top-color:var(--sky)}
+.type b{font-family:"Cormorant Garamond",serif;font-size:1.15rem;color:var(--navy)}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(31,82,96,.1);color:var(--teal);margin:2px 4px 2px 0}
+.tag.gold{background:rgba(213,182,107,.22);color:#7d6424}
+.tag.rose{background:rgba(181,131,141,.18);color:#7d4c57}
+.tag.sky{background:rgba(109,157,197,.2);color:#2f5f86}
+
+/* ---------- forms ---------- */
+label.lbl{display:block;font-weight:700;font-size:13.5px;color:var(--navy);margin:12px 0 6px}
+input[type=text],select{width:100%;padding:11px 13px;border:1px solid rgba(16,28,43,.18);border-radius:11px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px;background:#fff;color:var(--ink);outline:none;transition:border .2s,box-shadow .2s}
+select{font-family:Manrope,sans-serif}
+input[type=text]:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(31,82,96,.14)}
+.hint{font-size:12.8px;color:var(--muted);margin-top:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 120px}
+.btn{background:var(--teal);color:var(--milk);border:0;border-radius:11px;padding:10px 16px;cursor:pointer;font-weight:700;font-family:inherit;font-size:14px;transition:transform .12s,filter .2s}
+.btn:hover{filter:brightness(1.1)}
+.btn:active{transform:scale(.97)}
+.btn.gold{background:var(--gold);color:var(--navy)}
+.btn.ghost{background:transparent;border:1px solid rgba(31,82,96,.35);color:var(--teal)}
+.btn.small{padding:6px 11px;font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:1px solid rgba(31,82,96,.3);background:#fff;color:var(--teal);border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer;font-weight:600;font-family:inherit;transition:all .2s}
+.chip:hover{background:rgba(31,82,96,.07)}
+.chip.on{background:var(--teal);color:var(--milk);border-color:var(--teal)}
+.err{display:none;color:#8a2e2e;background:#f8e7e5;border:1px solid #ebc4bf;padding:10px 12px;border-radius:10px;margin-top:10px;font-size:14px}
+.err.show{display:block}
+.ok{color:#2c6a4a;font-weight:700}
+.check{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;margin-right:14px;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--teal)}
+
+canvas.plot{width:100%;height:360px;display:block;border-radius:14px;background:#fff;border:1px solid var(--line);touch-action:manipulation}
+@media(max-width:600px){canvas.plot{height:290px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14.5px;margin-top:10px;color:var(--muted)}
+.legend>span{display:inline-flex;align-items:center;gap:6px}
+.legend>span>i{width:20px;height:4px;border-radius:2px;display:inline-block}
+
+/* ---------- steps ---------- */
+.steps{counter-reset:st}
+.step{position:relative;padding:12px 14px 12px 52px;border-radius:12px;background:#fff;border:1px solid var(--line);margin:10px 0}
+.step::before{counter-increment:st;content:counter(st);position:absolute;left:14px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-size:13px;font-weight:700}
+.step h4{margin:0 0 4px;font-family:Manrope,sans-serif;font-size:14.5px;color:var(--teal)}
+.factor-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.factor{border-radius:12px;padding:8px 12px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--teal);min-width:150px;overflow-x:auto}
+.factor small .katex{text-transform:none}
+.factor small{display:block;color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.blocks{display:flex;gap:4px;margin-top:6px}
+.blocks i{width:18px;height:18px;border-radius:5px;display:inline-block}
+
+/* ---------- binomial ---------- */
+.cond{border-radius:14px;padding:12px 14px;border:1px solid var(--line);background:#fff;transition:all .35s}
+.cond .st{font-weight:800;font-size:13px}
+.cond.yes{border-color:rgba(31,82,96,.55);background:linear-gradient(135deg,rgba(31,82,96,.1),rgba(213,182,107,.14));box-shadow:0 0 0 3px rgba(213,182,107,.25)}
+.cond.yes .st{color:var(--teal)}
+.cond.no .st{color:#9a5b66}
+
+/* ---------- animation ---------- */
+.anim-cap{min-height:64px;background:linear-gradient(135deg,#101C2B,#1a3a47);color:var(--milk);border-radius:14px 14px 0 0;padding:12px 16px;overflow-x:auto}
+.anim-cap .katex{color:var(--milk)}
+canvas.anim{width:100%;height:430px;display:block;background:#0f1a28;border-radius:0 0 14px 14px}
+@media(max-width:600px){canvas.anim{height:320px}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1px solid rgba(31,82,96,.3);background:#fff;color:var(--teal);border-radius:12px;padding:9px 15px;font-weight:700;cursor:pointer;font-family:inherit}
+.tab.on{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+
+/* ---------- examples & quiz ---------- */
+.ex{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}
+.ex-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.ex-title{font-family:"Cormorant Garamond",serif;font-size:1.3rem;font-weight:700;color:var(--navy)}
+.ex-steps .s{display:none;border-left:3px solid var(--gold);padding:6px 0 6px 14px;margin:8px 0;animation:fadeUp .4s}
+.ex-steps .s.show{display:block}
+.ex-steps .s.ans{border-left-color:var(--teal);background:rgba(31,82,96,.06);border-radius:0 10px 10px 0}
+.q{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}
+.q .qn{font-size:12px;font-weight:800;color:#a88a3f;letter-spacing:.12em;text-transform:uppercase}
+.opt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:8px 0;cursor:pointer;transition:all .2s;overflow-x:auto}
+.opt:hover{border-color:rgba(31,82,96,.45);background:rgba(31,82,96,.04)}
+.opt input{accent-color:var(--teal);flex:none}
+.opt.right{border-color:#5f9c7c;background:rgba(143,185,150,.18)}
+.opt.wrong{border-color:#c48a8a;background:rgba(196,138,138,.14)}
+.expl{display:none;margin-top:8px;font-size:14.3px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.expl.show{display:block}
+.score{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.bar{flex:1 1 220px;height:12px;background:rgba(16,28,43,.08);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .6s}
+
+/* ---------- flow ---------- */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:10px}
+.fstep{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;position:relative;text-align:center;font-size:14px}
+.fstep .n{width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:800;margin:0 auto 6px}
+.svgfig{width:100%;max-width:460px;display:block;margin:6px auto}
+footer.app-foot{margin-top:40px;text-align:center;color:var(--muted);font-size:12px;letter-spacing:.2em}
+.appbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button id="menuBtn" aria-label="Меню">☰ Розділи</button>
+  <div class="tt">Методи інтегрування</div>
+</div>
+<div class="scrim" id="scrim"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="logo-wrap">
+      <img src="data:image/png;base64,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" alt="SD · MATH · EDU · AI">
+    </div>
+    <div class="t1">Методи обчислення<br>невизначених інтегралів</div>
+    <div class="t2">MATH · EDU · AI</div>
+  </div>
+  <nav class="nav" id="nav">
+    <a href="#theory" data-s="theory"><span class="num">1</span>Теоретична довідка</a>
+    <div class="nav-group">Лабораторії за методами</div>
+    <a href="#sub" data-s="sub"><span class="num">2</span>Заміна змінної</a>
+    <a href="#parts" data-s="parts"><span class="num">3</span>Інтегрування частинами</a>
+    <a href="#pf" data-s="pf"><span class="num">4</span>Розклад на прості дроби</a>
+    <a href="#ostr" data-s="ostr"><span class="num">5</span>Метод Остроградського</a>
+    <a href="#binom" data-s="binom"><span class="num">6</span>Диференціальний біном</a>
+    <div class="nav-group">Ілюстрації та практика</div>
+    <a href="#anim" data-s="anim"><span class="num">7</span>Анімація</a>
+    <a href="#applied" data-s="applied"><span class="num">8</span>Прикладні задачі</a>
+    <a href="#examples" data-s="examples"><span class="num">9</span>Приклади з розв'язками</a>
+    <a href="#quiz" data-s="quiz"><span class="num">10</span>Самоперевірка</a>
+  </nav>
+  <div class="progress-mini"><i id="progMini"></i></div>
+  <div class="side-foot">SD · MATH · EDU · AI</div>
+</aside>
+
+<main>
+
+<!-- ================= 1. THEORY ================= -->
+<section class="panel" id="theory">
+  <div class="sec-head"><div class="kicker">Розділ 1</div><h2>Коротка теоретична довідка</h2></div>
+  <p class="lead">Інтегрування — це не механічна процедура, а мистецтво зведення складного до відомого. Кожен метод нижче — це спосіб перетворити інтеграл так, щоб він «упізнався» в таблиці. Наприкінці розділу — схема, яка допомагає обрати метод.</p>
+  <div class="toc">
+    <a href="#t-def">Первісна і таблиця</a><a href="#t-sub">Заміна змінної</a><a href="#t-parts">Частинами</a>
+    <a href="#t-rat">Раціональні дроби</a><a href="#t-ostr">Остроградський</a><a href="#t-binom">Диференціальний біном</a><a href="#t-flow">Схема вибору</a>
+  </div>
+
+  <div class="card" id="t-def">
+    <h3>1.1. Первісна та невизначений інтеграл</h3>
+    <p>Функцію \(F\) називають первісною для \(f\) на проміжку \(I\), якщо \(F'(x)=f(x)\) для всіх \(x\in I\). Дві первісні однієї функції на проміжку відрізняються лише сталою, тому вся сукупність первісних має вигляд \(F(x)+C\). Саме цю сукупність і позначають невизначеним інтегралом:</p>
+    \[\int f(x)\,dx = F(x)+C,\qquad F'(x)=f(x).\]
+    <p>Геометрично це сім'я кривих, отриманих паралельним зсувом однієї з них уздовж осі \(Oy\). У кожній точці \(x\) усі вони мають однаковий нахил дотичної \(f(x)\). Основні табличні інтеграли, до яких зводяться всі методи:</p>
+    <div class="formula-grid">
+      <div>\(\int x^{\alpha}dx=\dfrac{x^{\alpha+1}}{\alpha+1}+C\)</div>
+      <div>\(\int \dfrac{dx}{x}=\ln|x|+C\)</div>
+      <div>\(\int e^{x}dx=e^{x}+C\)</div>
+      <div>\(\int \dfrac{dx}{x^2+a^2}=\dfrac1a\arctg\dfrac xa+C\)</div>
+      <div>\(\int \dfrac{dx}{x^2-a^2}=\dfrac1{2a}\ln\left|\dfrac{x-a}{x+a}\right|+C\)</div>
+      <div>\(\int \dfrac{dx}{\sqrt{a^2-x^2}}=\arcsin\dfrac xa+C\)</div>
+      <div>\(\int \dfrac{dx}{\sqrt{x^2\pm a^2}}=\ln\left|x+\sqrt{x^2\pm a^2}\right|+C\)</div>
+      <div>\(\int \sin x\,dx=-\cos x+C\)</div>
+      <div>\(\int \dfrac{dx}{\cos^2x}=\tg x+C\)</div>
+    </div>
+  </div>
+
+  <div class="card" id="t-sub">
+    <h3>1.2. Заміна змінної (підстановка)</h3>
+    <p>Метод спирається на правило диференціювання складеної функції, прочитане «справа наліво». Якщо \(F\) — первісна для \(f\), а \(\varphi\) диференційовна, то \(\bigl(F(\varphi(t))\bigr)'=f(\varphi(t))\varphi'(t)\). Звідси дві форми методу:</p>
+    \[\int f(\varphi(t))\,\varphi'(t)\,dt=\int f(u)\,du\Big|_{u=\varphi(t)}\qquad\text{(внесення під знак диференціала)},\]
+    \[\int f(x)\,dx=\int f(\varphi(t))\,\varphi'(t)\,dt\Big|_{t=\varphi^{-1}(x)}\qquad\text{(підстановка } x=\varphi(t)\text{)}.\]
+    <p>Ключова думка: множник \(\varphi'(t)\,dt\) — це «плата» за зміну масштабу осі. Розтягуючи вісь у \(\varphi'\) разів, ми змушені стиснути висоту підінтегральної функції, щоб площа не змінилась. Саме на заміні змінної побудовано і підстановки Чебишова для диференціального бінома (див. п. 1.6).</p>
+    <p><a href="#sub" class="btn small gold golab" data-go="sub" style="text-decoration:none">Відкрити лабораторію «Заміна змінної» →</a></p>
+    <div class="callout teal">Приклад: \(\displaystyle\int\frac{\sin x\,dx}{1+\cos^2x}=-\int\frac{d(\cos x)}{1+\cos^2x}=-\arctg(\cos x)+C.\)</div>
+  </div>
+
+  <div class="card" id="t-parts">
+    <h3>1.3. Інтегрування частинами</h3>
+    <div class="grid2" style="align-items:center">
+      <div>
+        <p>З формули \((uv)'=u'v+uv'\) випливає</p>
+        \[\int u\,dv = uv-\int v\,du.\]
+        <p>Наочно це видно з рисунка: якщо крива задана параметрично парою \((u,v)\), то площа «під кривою» (бірюзова, \(\int v\,du\)) і площа «ліворуч від кривої» (золота, \(\int u\,dv\)) разом із малим прямокутником \(u_1v_1\) складають великий прямокутник \(u_2v_2\). Отже, один інтеграл обчислюється через інший.</p>
+        <p>За \(u\) зазвичай беруть множник, який спрощується при диференціюванні (\(\ln x\), \(\arctg x\), многочлен), а за \(dv\) — той, що легко інтегрується (\(e^x\,dx\), \(\sin x\,dx\), \(x^n dx\)).</p>
+        <p><a href="#parts" class="btn small gold golab" data-go="parts" style="text-decoration:none">Відкрити лабораторію «Частинами» →</a></p>
+      </div>
+      <svg class="svgfig" viewBox="0 0 360 270" aria-label="Геометрична ілюстрація інтегрування частинами">
+        <rect x="40" y="50" width="260" height="180" fill="#F3F1EB"/>
+        <path d="M110,230 L110,170 C170,160 230,120 300,50 L300,230 Z" fill="#1F5260" opacity=".55"/>
+        <path d="M40,170 L110,170 C170,160 230,120 300,50 L40,50 Z" fill="#D5B66B" opacity=".6"/>
+        <rect x="40" y="170" width="70" height="60" fill="#b9b3a5" opacity=".55"/>
+        <path d="M110,170 C170,160 230,120 300,50" fill="none" stroke="#101C2B" stroke-width="3"/>
+        <line x1="40" y1="230" x2="335" y2="230" stroke="#101C2B" stroke-width="1.5"/>
+        <line x1="40" y1="230" x2="40" y2="22" stroke="#101C2B" stroke-width="1.5"/>
+        <text x="338" y="246" font-size="15" font-style="italic" fill="#101C2B">u</text>
+        <text x="24" y="26" font-size="15" font-style="italic" fill="#101C2B">v</text>
+        <text x="104" y="248" font-size="12" fill="#101C2B">u₁</text><text x="294" y="248" font-size="12" fill="#101C2B">u₂</text>
+        <text x="18" y="174" font-size="12" fill="#101C2B">v₁</text><text x="18" y="54" font-size="12" fill="#101C2B">v₂</text>
+        <line x1="110" y1="230" x2="110" y2="170" stroke="#101C2B" stroke-dasharray="3 3"/>
+        <line x1="300" y1="230" x2="300" y2="50" stroke="#101C2B" stroke-dasharray="3 3"/>
+        <text x="215" y="200" font-size="15" fill="#fff" font-weight="700">∫ v du</text>
+        <text x="95" y="110" font-size="15" fill="#101C2B" font-weight="700">∫ u dv</text>
+        <text x="50" y="206" font-size="11" fill="#101C2B">u₁v₁</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="card" id="t-rat">
+    <h3>1.4. Інтегрування раціональних дробів</h3>
+    <p>Раціональний дріб \(\dfrac{P(x)}{Q(x)}\) називають правильним, якщо \(\deg P<\deg Q\). Неправильний дріб діленням з остачею зводиться до суми многочлена та правильного дробу: \(\dfrac PQ=W+\dfrac RQ\), \(\deg R<\deg Q\). Многочлен інтегрується за таблицею, тому все зводиться до правильних дробів.</p>
+    <p>Над полем \(\mathbb R\) знаменник розкладається на лінійні множники та квадратні тричлени з від'ємним дискримінантом:</p>
+    \[Q(x)=a\,(x-x_1)^{k_1}\cdots(x-x_r)^{k_r}\,(x^2+p_1x+q_1)^{m_1}\cdots(x^2+p_sx+q_s)^{m_s},\qquad p_j^2-4q_j<0.\]
+    <p>Теорема про розклад стверджує, що правильний дріб однозначно подається сумою елементарних (простих) дробів. Кожен множник \((x-x_i)^{k}\) породжує \(k\) доданків, а кожен множник \((x^2+px+q)^{m}\) — \(m\) доданків:</p>
+    \[\frac{A_1}{x-x_i}+\frac{A_2}{(x-x_i)^2}+\dots+\frac{A_{k}}{(x-x_i)^{k}},\qquad \frac{M_1x+N_1}{x^2+px+q}+\dots+\frac{M_mx+N_m}{(x^2+px+q)^m}.\]
+    <p>Кількість невідомих коефіцієнтів завжди дорівнює \(\deg Q\). Їх знаходять методом невизначених коефіцієнтів: зводять до спільного знаменника, прирівнюють коефіцієнти при однакових степенях \(x\) і розв'язують лінійну систему. Для простих дійсних коренів зручно ще підставляти \(x=x_i\) («метод закривання»).</p>
+
+    <h4>Чотири типи елементарних дробів та їхні інтеграли</h4>
+    <div class="types">
+      <div class="type"><b>Тип I</b>\[\int\frac{A\,dx}{x-a}=A\ln|x-a|+C\]</div>
+      <div class="type"><b>Тип II</b>, \(k\ge2\)\[\int\frac{A\,dx}{(x-a)^k}=-\frac{A}{(k-1)(x-a)^{k-1}}+C\]</div>
+      <div class="type"><b>Тип III</b>\[\int\frac{(Mx+N)\,dx}{x^2+px+q}=\frac M2\ln(x^2+px+q)+\frac{N-\frac{Mp}{2}}{a}\arctg\frac{x+\frac p2}{a}+C\]\(a^2=q-\frac{p^2}{4}\)</div>
+      <div class="type"><b>Тип IV</b>, \(m\ge2\): заміна \(t=x+\frac p2\) дає\[\frac M2\!\int\!\frac{d(t^2+a^2)}{(t^2+a^2)^m}+\Bigl(N-\frac{Mp}2\Bigr)I_m,\quad I_m=\!\int\!\frac{dt}{(t^2+a^2)^m}\]</div>
+    </div>
+    <p style="margin-top:14px">Інтеграл \(I_m\) обчислюють за рекурентною формулою, яку отримують інтегруванням частинами:</p>
+    \[I_{m+1}=\frac{t}{2ma^2\,(t^2+a^2)^m}+\frac{2m-1}{2ma^2}\,I_m,\qquad I_1=\frac1a\arctg\frac ta+C.\]
+    <h4>Чотири випадки розкладу — натисніть, щоб побачити шаблон</h4>
+    <div class="chips" id="caseChips">
+      <button class="chip on" data-c="0">I. Різні дійсні корені</button>
+      <button class="chip" data-c="1">II. Кратні дійсні корені</button>
+      <button class="chip" data-c="2">III. Прості комплексні корені</button>
+      <button class="chip" data-c="3">IV. Кратні комплексні корені</button>
+    </div>
+    <div class="appbox mathbox" id="caseBox"></div>
+    <p><a href="#pf" class="btn small gold golab" data-go="pf" style="text-decoration:none">Відкрити лабораторію «Прості дроби» →</a></p>
+    <div class="callout">Висновок, важливий для розуміння: первісна будь-якого раціонального дробу є елементарною функцією і складається лише з трьох «будівельних блоків»: раціональної функції, логарифмів та арктангенсів.</div>
+  </div>
+
+  <div class="card" id="t-ostr">
+    <h3>1.5. Метод Остроградського</h3>
+    <p>Якщо знаменник має кратні корені, розклад на прості дроби стає громіздким: доводиться інтегрувати дроби типів II і IV та застосовувати рекурентну формулу. М. В. Остроградський (1845) запропонував одразу відокремити раціональну частину первісної:</p>
+    \[\int\frac{P(x)}{Q(x)}\,dx=\frac{P_1(x)}{Q_1(x)}+\int\frac{P_2(x)}{Q_2(x)}\,dx,\]
+    <p>де \(Q_1=\text{НСД}(Q,Q')\), а \(Q_2=Q/Q_1\). Якщо \(Q=\prod(x-x_i)^{k_i}\prod(x^2+p_jx+q_j)^{m_j}\), то</p>
+    \[Q_1=\prod(x-x_i)^{k_i-1}\prod(x^2+p_jx+q_j)^{m_j-1},\qquad Q_2=\prod(x-x_i)\prod(x^2+p_jx+q_j).\]
+    <p>Многочлени \(P_1\), \(P_2\) мають невизначені коефіцієнти, причому \(\deg P_1<\deg Q_1\), \(\deg P_2<\deg Q_2\). Їх знаходять, продиференціювавши тотожність:</p>
+    \[\frac{P}{Q}=\Bigl(\frac{P_1}{Q_1}\Bigr)'+\frac{P_2}{Q_2}\quad\Longleftrightarrow\quad P=P_1'\,Q_2-P_1\,H+P_2\,Q_1,\qquad H=\frac{Q_2\,Q_1'}{Q_1}\ \text{— многочлен}.\]
+    <p><a href="#ostr" class="btn small gold golab" data-go="ostr" style="text-decoration:none">Відкрити лабораторію «Метод Остроградського» →</a></p>
+    <div class="callout teal">Чому це красиво: \(Q_1\) і \(Q_2\) знаходять алгоритмом Евкліда, <i>не знаючи коренів</i> \(Q\). Уся «алгебраїчна» частина первісної виходить лінійною алгеброю, без жодного інтегрування. Залишковий інтеграл має знаменник лише з простими коренями, тож дає тільки логарифми та арктангенси. На цій ідеї (редукція Ерміта–Остроградського) працюють сучасні системи комп'ютерної алгебри.</div>
+  </div>
+
+  <div class="card" id="t-binom">
+    <h3>1.6. Диференціальний біном</h3>
+    <p>Так називають вираз \(x^m(a+bx^n)^p\,dx\), де \(m,n,p\in\mathbb Q\), \(a,b\ne0\). П. Л. Чебишов (1853) довів, що інтеграл</p>
+    \[\int x^m(a+bx^n)^p\,dx\]
+    <p>виражається через елементарні функції <b>тоді і тільки тоді</b>, коли ціле хоча б одне з трьох чисел: \(p\), \(\frac{m+1}{n}\), \(\frac{m+1}{n}+p\). У кожному випадку є підстановка, що робить інтеграл раціональним:</p>
+    <div class="grid3">
+      <div class="cond yes"><div class="st">Випадок 1: \(p\in\mathbb Z\)</div>\[x=t^{s},\]\(s\) — спільний знаменник дробів \(m\) і \(n\).</div>
+      <div class="cond yes"><div class="st">Випадок 2: \(\frac{m+1}{n}\in\mathbb Z\)</div>\[a+bx^n=t^{s},\]\(s\) — знаменник дробу \(p\).</div>
+      <div class="cond yes"><div class="st">Випадок 3: \(\frac{m+1}{n}+p\in\mathbb Z\)</div>\[ax^{-n}+b=t^{s},\]\(s\) — знаменник дробу \(p\).</div>
+    </div>
+    <p style="margin-top:12px">Звідки беруться випадки 2 і 3? Заміна \(z=x^n\) дає \(\frac1n\int z^{\frac{m+1}{n}-1}(a+bz)^p\,dz\) — інтеграл вигляду \(\int z^{\alpha}(a+bz)^p dz\). Він раціоналізується, якщо ціле \(\alpha\) (тоді беремо корінь з \(a+bz\)) або ціле \(\alpha+p\) (тоді беремо корінь з \(\frac{a+bz}{z}\)). Саме так виникає «карта Чебишова» у лабораторії «Диференціальний біном».</p>
+    <p><a href="#binom" class="btn small gold golab" data-go="binom" style="text-decoration:none">Відкрити лабораторію «Диференціальний біном» →</a></p>
+    <div class="callout rose">Наслідок: \(\int\sqrt{1+x^4}\,dx\), \(\int\sqrt{1+x^3}\,dx\), \(\int\sqrt[3]{1+x^2}\,dx\) не є елементарними функціями. Це не брак винахідливості — це теорема.</div>
+  </div>
+
+  <div class="card" id="t-flow">
+    <h3>1.7. Схема вибору методу</h3>
+    <div class="flow">
+      <div class="fstep"><div class="n">1</div>Чи є інтеграл табличним або зводиться до нього лінійною заміною?</div>
+      <div class="fstep"><div class="n">2</div>Чи бачимо \(f(\varphi(x))\varphi'(x)\)? → <b>внесення під диференціал</b></div>
+      <div class="fstep"><div class="n">3</div>Добуток «многочлен × \(e^x,\sin x,\ln x,\arctg x\)»? → <b>частинами</b></div>
+      <div class="fstep"><div class="n">4</div>Раціональний дріб? → виділити цілу частину, розкласти \(Q\)</div>
+      <div class="fstep"><div class="n">5</div>Кратні корені \(Q\)? → <b>метод Остроградського</b>, інакше — <b>прості дроби</b></div>
+      <div class="fstep"><div class="n">6</div>Вигляд \(x^m(a+bx^n)^p\)? → <b>умови Чебишова</b> і відповідна підстановка</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LAB: SUBSTITUTION ================= -->
+<section class="panel" id="sub">
+  <div class="sec-head"><div class="kicker">Розділ 2 · Лабораторія</div><h2>Лабораторія: заміна змінної</h2></div>
+  <p class="lead">Оберіть табличну функцію \(f(u)\) і введіть внутрішню функцію \(u=g(x)\). Застосунок збере інтеграл \(\int k\,f(g(x))\,g'(x)\,dx\), виконає заміну і знайде відповідь. Графіки показують головну ідею методу: площа під кривою на осі \(x\) на відрізку \([a,b]\) дорівнює площі під \(f(u)\) на відрізку \([g(a),g(b)]\).</p>
+  <div class="grid2">
+    <div class="card">
+      <h4>Вхідні дані</h4>
+      <label class="lbl" for="sOuter">Таблична функція f(u)</label>
+      <select id="sOuter">
+        <option value="pow">u^α  →  u^(α+1)/(α+1)</option>
+        <option value="inv">1/u  →  ln|u|</option>
+        <option value="exp">e^u  →  e^u</option>
+        <option value="sin">sin u  →  −cos u</option>
+        <option value="cos">cos u  →  sin u</option>
+        <option value="sec2">1/cos² u  →  tg u</option>
+        <option value="atan">1/(1+u²)  →  arctg u</option>
+        <option value="asin">1/√(1−u²)  →  arcsin u</option>
+      </select>
+      <div class="row">
+        <div id="sAlBox"><label class="lbl" for="sAl">α</label><input type="text" id="sAl" value="1/2"></div>
+        <div><label class="lbl" for="sK">множник k</label><input type="text" id="sK" value="1"></div>
+      </div>
+      <label class="lbl" for="sG">Внутрішня функція u = g(x)</label>
+      <input type="text" id="sG" value="x^2+1" autocomplete="off" spellcheck="false">
+      <div class="hint">Функції: <code>sin cos tg ctg exp ln sqrt arctg arcsin arccos abs</code>, сталі <code>pi</code>, <code>e</code>. Приклади: <code>x^2+1</code>, <code>sin x</code>, <code>e^x</code>, <code>ln(x)</code>, <code>sqrt(x)</code>.</div>
+      <div class="chips" id="sPresets"></div>
+      <div class="err" id="sErr"></div>
+    </div>
+    <div class="card"><h4>Розв'язання</h4><div class="steps" id="sSteps"></div></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h4 style="margin:0;flex:3 1 300px">Площі до і після заміни</h4>
+      <div style="flex:0 0 auto"><button class="btn gold small" id="sPlay">▶ Анімувати</button></div>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <div><div class="hint" style="margin:0 0 6px">Вісь x: \(k\,f(g(x))\,g'(x)\)</div><canvas class="plot" id="sX" style="height:300px"></canvas></div>
+      <div><div class="hint" style="margin:0 0 6px">Вісь u: \(k\,f(u)\)</div><canvas class="plot" id="sU" style="height:300px"></canvas></div>
+    </div>
+    <div class="grid2" style="margin-top:8px">
+      <div><label class="lbl">a = <span id="sAv"></span></label><input type="range" id="sA" min="-4" max="4" step="0.05" value="0"></div>
+      <div><label class="lbl">b = <span id="sBv"></span></label><input type="range" id="sB" min="-4" max="4" step="0.05" value="1.5"></div>
+    </div>
+    <div class="appbox mathbox" id="sAreas" style="text-align:center"></div>
+  </div>
+</section>
+
+<!-- ================= LAB: PARTS ================= -->
+<section class="panel" id="parts">
+  <div class="sec-head"><div class="kicker">Розділ 3 · Лабораторія</div><h2>Лабораторія: інтегрування частинами</h2></div>
+  <p class="lead">Задайте \(u(x)\) і \(v(x)\), тобто \(dv=v'(x)\,dx\). Застосунок обчислить \(du\), \(dv\), запише формулу \(\int u\,dv=uv-\int v\,du\) і оцінить, чи став новий інтеграл простішим. Праворуч крива \((u(x),v(x))\) ділить прямокутник на дві площі: \(\int u\,dv\) і \(\int v\,du\).</p>
+  <div class="grid2">
+    <div class="card">
+      <h4>Вхідні дані</h4>
+      <div class="row">
+        <div><label class="lbl" for="uIn">u(x)</label><input type="text" id="uIn" value="x" autocomplete="off" spellcheck="false"></div>
+        <div><label class="lbl" for="vIn">v(x), де dv = v′(x)dx</label><input type="text" id="vIn" value="e^x" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div class="chips" id="prPresets"></div>
+      <div class="callout teal" style="font-size:14px">Правило вибору \(u\) (ЛОАТЕ): <b>Л</b>огарифми → <b>О</b>бернені тригонометричні → <b>А</b>лгебраїчні (многочлени) → <b>Т</b>ригонометричні → <b>Е</b>кспоненти. Функцію, що стоїть раніше в цьому списку, вигідніше брати за \(u\).</div>
+      <div class="err" id="prErr"></div>
+    </div>
+    <div class="card"><h4>Розв'язання</h4><div class="steps" id="prSteps"></div></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h4 style="margin:0;flex:3 1 300px">Геометрія формули: крива \((u(x),\,v(x))\), \(x\in[a,b]\)</h4>
+      <div style="flex:0 0 auto"><button class="btn gold small" id="prPlay">▶ Анімувати</button></div>
+    </div>
+    <canvas class="plot" id="prCanvas" style="margin-top:10px;height:380px"></canvas>
+    <div class="legend"><span><i style="background:#D5B66B"></i>\(\int u\,dv\) (до осі v)</span><span><i style="background:#1F5260"></i>\(\int v\,du\) (до осі u)</span><span><i style="background:#101C2B"></i>крива \((u,v)\)</span></div>
+    <div class="grid2" style="margin-top:8px">
+      <div><label class="lbl">a = <span id="prAv"></span></label><input type="range" id="prA" min="-3" max="3" step="0.05" value="0.2"></div>
+      <div><label class="lbl">b = <span id="prBv"></span></label><input type="range" id="prB" min="-3" max="3" step="0.05" value="1.6"></div>
+    </div>
+    <div class="appbox mathbox" id="prNums" style="text-align:center"></div>
+  </div>
+</section>
+
+<!-- ================= 2. PARTIAL FRACTIONS LAB ================= -->
+<section class="panel" id="pf">
+  <div class="sec-head"><div class="kicker">Розділ 4 · Лабораторія</div><h2>Лабораторія: розклад на прості дроби</h2></div>
+  <p class="lead">Введіть числівник і знаменник. Знаменник можна записати як добуток множників, наприклад <code>(x-1)^2(x^2+1)</code>, або як многочлен, наприклад <code>x^3+1</code>. Застосунок сам розкладе його на множники, побудує шаблон розкладу, знайде коефіцієнти, проінтегрує кожен доданок і покаже все на графіку.</p>
+  <div class="grid2">
+    <div class="card">
+      <h4>Вхідні дані</h4>
+      <label class="lbl" for="pfP">Числівник P(x)</label>
+      <input type="text" id="pfP" value="x^2+1" autocomplete="off" spellcheck="false">
+      <label class="lbl" for="pfQ">Знаменник Q(x)</label>
+      <input type="text" id="pfQ" value="(x-1)^3(x+3)" autocomplete="off" spellcheck="false">
+      <div class="hint">Дозволено: <code>+ - * ^ ( )</code>, числа, змінна <code>x</code>; множення можна не писати: <code>2x</code>, <code>(x+1)(x-2)</code>. Enter — обчислити.</div>
+      <div class="chips" id="pfPresets"></div>
+      <button class="btn" id="pfGo">Розкласти та проінтегрувати</button>
+      <div class="err" id="pfErr"></div>
+    </div>
+    <div class="card">
+      <h4>Структура знаменника</h4>
+      <p class="hint" style="margin-top:0">Кожен множник «відповідає» за свою групу простих дробів. Колір групи збігається з кольором кривої на графіку.</p>
+      <div id="pfStruct"></div>
+      <div id="pfCase" style="margin-top:10px"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h4 style="margin:0;flex:2 1 260px">Графік: дріб як сума простих дробів</h4>
+      <div style="flex:3 1 300px;text-align:right">
+        <label class="check"><input type="checkbox" id="pfShowC" checked> прості дроби</label>
+        <label class="check"><input type="checkbox" id="pfShowF"> первісна F(x)</label>
+      </div>
+    </div>
+    <canvas class="plot" id="pfCanvas" style="margin-top:10px"></canvas>
+    <div class="legend" id="pfLegend"></div>
+  </div>
+  <div class="card">
+    <h4>Розв'язання крок за кроком</h4>
+    <div class="steps" id="pfSteps"></div>
+  </div>
+</section>
+
+<!-- ================= 3. OSTROGRADSKY LAB ================= -->
+<section class="panel" id="ostr">
+  <div class="sec-head"><div class="kicker">Розділ 5 · Лабораторія</div><h2>Лабораторія: метод Остроградського</h2></div>
+  <p class="lead">Метод найкорисніший, коли знаменник має кратні корені. Застосунок знайде \(Q_1=\text{НСД}(Q,Q')\) і \(Q_2=Q/Q_1\), складе й розв'яже систему для коефіцієнтів \(P_1\), \(P_2\), а потім проінтегрує залишковий дріб. Графік показує, як \(f\) розпадається на похідну раціональної частини та «простий» залишок.</p>
+  <div class="grid2">
+    <div class="card">
+      <h4>Вхідні дані</h4>
+      <label class="lbl" for="ogP">Числівник P(x)</label>
+      <input type="text" id="ogP" value="1" autocomplete="off" spellcheck="false">
+      <label class="lbl" for="ogQ">Знаменник Q(x)</label>
+      <input type="text" id="ogQ" value="x^2(x+1)^2" autocomplete="off" spellcheck="false">
+      <div class="chips" id="ogPresets"></div>
+      <button class="btn" id="ogGo">Застосувати метод</button>
+      <div class="err" id="ogErr"></div>
+    </div>
+    <div class="card">
+      <h4>Як множники розподіляються між \(Q_1\) і \(Q_2\)</h4>
+      <p class="hint" style="margin-top:0">Кожен квадратик — один степінь множника. <span class="tag gold">золоті</span> йдуть у \(Q_1\), <span class="tag">бірюзовий</span> — у \(Q_2\). Отже, \(Q_2\) завжди має лише прості корені.</p>
+      <div id="ogBlocks"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h4>Графік: \(f=\bigl(P_1/Q_1\bigr)'+P_2/Q_2\)</h4>
+    <canvas class="plot" id="ogCanvas"></canvas>
+    <div class="legend">
+      <span><i style="background:#101C2B"></i>\(f(x)=P/Q\)</span>
+      <span><i style="background:#D5B66B"></i>\((P_1/Q_1)'\)</span>
+      <span><i style="background:#1F5260"></i>\(P_2/Q_2\)</span>
+      <span><i style="background:#B5838D"></i>раціональна частина \(P_1/Q_1\)</span>
+    </div>
+  </div>
+  <div class="card"><h4>Розв'язання крок за кроком</h4><div class="steps" id="ogSteps"></div></div>
+</section>
+
+<!-- ================= 4. BINOMIAL LAB ================= -->
+<section class="panel" id="binom">
+  <div class="sec-head"><div class="kicker">Розділ 6 · Лабораторія</div><h2>Лабораторія: диференціальний біном</h2></div>
+  <p class="lead">Задайте показники \(m,n,p\) (можна дробами: <code>1/2</code>, <code>-3/2</code>) та коефіцієнти \(a,b\). Застосунок перевірить три умови Чебишова, підбере підстановку і запише раціональний інтеграл, до якого зводиться задача. На «карті Чебишова» видно, де лежать усі інтегровні пари \((m,p)\). Клацніть по карті, щоб вибрати точку.</p>
+  <div class="grid2">
+    <div class="card">
+      <h4>Вхідні дані: \(\int x^m(a+bx^n)^p\,dx\)</h4>
+      <div class="row">
+        <div><label class="lbl" for="bm">m</label><input type="text" id="bm" value="1/2"></div>
+        <div><label class="lbl" for="bn">n</label><input type="text" id="bn" value="1/3"></div>
+        <div><label class="lbl" for="bp">p</label><input type="text" id="bp" value="-2"></div>
+      </div>
+      <div class="row">
+        <div><label class="lbl" for="ba">a</label><input type="text" id="ba" value="1"></div>
+        <div><label class="lbl" for="bb">b</label><input type="text" id="bb" value="1"></div>
+      </div>
+      <div class="chips" id="bPresets"></div>
+      <div class="err" id="bErr"></div>
+      <div class="appbox mathbox" id="bIntegrand" style="text-align:center"></div>
+    </div>
+    <div class="card">
+      <h4>Карта Чебишова (при фіксованому n)</h4>
+      <canvas class="plot" id="bMap" style="height:320px;cursor:crosshair"></canvas>
+      <div class="legend">
+        <span><i style="background:#D5B66B"></i>\(p\in\mathbb Z\)</span>
+        <span><i style="background:#1F5260"></i>\(\frac{m+1}{n}\in\mathbb Z\)</span>
+        <span><i style="background:#B5838D"></i>\(\frac{m+1}{n}+p\in\mathbb Z\)</span>
+      </div>
+    </div>
+  </div>
+  <div class="grid3" id="bConds" style="margin-top:18px"></div>
+  <div class="card"><h4>Підстановка та раціоналізація</h4><div id="bResult"></div></div>
+  <div class="card">
+    <h4>Підінтегральна функція та первісна (числово, x &gt; 0)</h4>
+    <canvas class="plot" id="bPlot"></canvas>
+    <div class="legend"><span><i style="background:#1F5260"></i>\(f(x)=x^m(a+bx^n)^p\)</span><span><i style="background:#D5B66B"></i>\(F(x)=\int_{x_0}^{x}f\) (числово)</span></div>
+  </div>
+</section>
+
+<!-- ================= 5. ANIMATION ================= -->
+<section class="panel" id="anim">
+  <div class="sec-head"><div class="kicker">Розділ 7</div><h2>Анімація</h2></div>
+  <p class="lead">Перша анімація показує, як складна крива раціонального дробу «збирається» з простих дробів: кожен новий доданок плавно додається до суми, доки вона не накриє цільову криву. Друга показує, як первісна «накопичує» площу і чому \(F'(x)=f(x)\).</p>
+  <div class="tabs"><button class="tab on" data-t="build">Збирання з простих дробів</button><button class="tab" data-t="area">Площа і первісна</button></div>
+  <div class="card" style="padding:16px">
+    <div class="row" style="margin-bottom:12px">
+      <div style="flex:3 1 240px"><select id="animSel"></select></div>
+      <div style="flex:0 0 auto" class="row">
+        <button class="btn gold small" id="animPlay">❚❚ Пауза</button>
+        <button class="btn ghost small" id="animRestart">↺ Спочатку</button>
+      </div>
+      <div style="flex:2 1 160px"><label class="hint" style="margin:0">Швидкість</label><input type="range" id="animSpeed" min="0.3" max="2.5" step="0.1" value="1"></div>
+    </div>
+    <div class="anim-cap" id="animCap"></div>
+    <canvas class="anim" id="animCanvas"></canvas>
+  </div>
+</section>
+
+<!-- ================= 6. APPLIED ================= -->
+<section class="panel" id="applied">
+  <div class="sec-head"><div class="kicker">Розділ 8</div><h2>Як це працює в реальних задачах</h2></div>
+  <p class="lead">Методи інтегрування раціональних функцій та біномів з'являються щоразу, коли швидкість зміни величини залежить від самої величини, а також у геометрії, фізиці та інженерії.</p>
+
+  <div class="card">
+    <h3>Логістичне зростання популяції</h3>
+    <p>Модель Ферхюльста описує популяцію з обмеженими ресурсами: швидкість росту пропорційна і чисельності \(P\), і «вільному місцю» \(K-P\). Розділяючи змінні, отримуємо раціональний дріб з двома простими дійсними коренями (випадок I):</p>
+    \[\frac{dP}{dt}=\frac rK P(K-P)\ \Longrightarrow\ \int\frac{K\,dP}{P(K-P)}=\int\Bigl(\frac1P+\frac1{K-P}\Bigr)dP=\ln\Bigl|\frac{P}{K-P}\Bigr|=rt+C.\]
+    <p>Звідси \(P(t)=\dfrac{K}{1+\frac{K-P_0}{P_0}e^{-rt}}\). Те саме рівняння описує поширення інформації, епідемії на ранній стадії, насичення ринку новим продуктом.</p>
+    <div class="grid3">
+      <div><label class="lbl">r (темп росту): <span id="lrV"></span></label><input type="range" id="lr" min="0.1" max="2" step="0.05" value="0.8"></div>
+      <div><label class="lbl">K (ємність середовища): <span id="lKV"></span></label><input type="range" id="lK" min="20" max="200" step="5" value="100"></div>
+      <div><label class="lbl">P₀ (початкова чисельність): <span id="lPV"></span></label><input type="range" id="lP" min="1" max="190" step="1" value="5"></div>
+    </div>
+    <div class="appbox mathbox" id="logFormula" style="text-align:center"></div>
+    <canvas class="plot" id="logCanvas" style="margin-top:10px"></canvas>
+    <div class="legend"><span><i style="background:#1F5260"></i>\(P(t)\)</span><span><i style="background:#D5B66B"></i>ємність \(K\)</span><span><i style="background:#B5838D"></i>точка перегину \(P=K/2\) (найшвидший ріст)</span></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>Хімічна кінетика другого порядку</h4>
+      <p>Для реакції \(A+B\to C\) з початковими концентраціями \(a\ne b\) кількість продукту \(x(t)\) задовольняє \(\dfrac{dx}{dt}=k(a-x)(b-x)\). Розклад на прості дроби дає</p>
+      \[\int\frac{dx}{(a-x)(b-x)}=\frac{1}{b-a}\ln\frac{a-x}{b-x}+C,\]
+      <p>звідки \(x(t)=\dfrac{ab\,(e^{(b-a)kt}-1)}{b\,e^{(b-a)kt}-a}\). Коли \(a=b\), корінь стає кратним (випадок II) і замість логарифма з'являється дріб \(\frac{1}{a-x}\).</p>
+    </div>
+    <div class="card">
+      <h4>Електричні кола та перетворення Лапласа</h4>
+      <p>Струм у RLC-колі в операторній формі має вигляд раціональної функції \(I(s)=\frac{P(s)}{Q(s)}\). Щоб повернутися до часу \(t\), її розкладають на прості дроби. Кожен тип дробу має фізичний зміст:</p>
+      <p>\(\frac{A}{s-a}\leftrightarrow Ae^{at}\) — експоненційне згасання; \(\frac{A}{(s-a)^2}\leftrightarrow Ate^{at}\) — критичне згасання (кратний корінь); \(\frac{Ms+N}{s^2+ps+q}\) — затухаючі коливання (комплексні корені). Отже, випадки розкладу безпосередньо відповідають режимам роботи кола.</p>
+    </div>
+    <div class="card">
+      <h4>Довжина дуги: коли біном «не здається»</h4>
+      <p>Довжина дуги графіка \(y=f(x)\) дорівнює \(\int\sqrt{1+f'(x)^2}\,dx\). Для напівкубічної параболи \(y=x^{3/2}\) маємо \(\int(1+\tfrac94x)^{1/2}dx\) — біном з \(\frac{m+1}{n}=1\), і відповідь елементарна. Але вже для кубічної параболи \(y=\frac{x^3}{3}\) отримуємо \(\int(1+x^4)^{1/2}dx\): тут \(m=0\), \(n=4\), \(p=\frac12\), жодна умова Чебишова не виконується. Тому інженери обчислюють такі довжини чисельно або через еліптичні інтеграли.</p>
+    </div>
+    <div class="card">
+      <h4>Комп'ютерна алгебра</h4>
+      <p>Системи Maple, Mathematica, SymPy інтегрують раціональні функції за схемою Ерміта–Остроградського: спершу алгоритмом Евкліда знаходять \(Q_1=\text{НСД}(Q,Q')\), потім лінійною алгеброю — раціональну частину. Корені знаменника для цього шукати не потрібно, а вони можуть бути навіть невиразними в радикалах. Алгоритм Ріша, який вирішує, чи інтеграл елементарний, узагальнює ідею теореми Чебишова на широкі класи функцій.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7. EXAMPLES ================= -->
+<section class="panel" id="examples">
+  <div class="sec-head"><div class="kicker">Розділ 9</div><h2>Приклади з розв'язками</h2></div>
+  <p class="lead">Спробуйте розв'язати самостійно, а потім відкривайте розв'язання по кроках. Фільтр допоможе знайти приклади на потрібний метод.</p>
+  <div class="chips" id="exFilter"></div>
+  <div id="exList"></div>
+</section>
+
+<!-- ================= 8. QUIZ ================= -->
+<section class="panel" id="quiz">
+  <div class="sec-head"><div class="kicker">Розділ 10</div><h2>Самоперевірка</h2></div>
+  <p class="lead">Оберіть відповідь у кожному питанні. Пояснення з'явиться одразу, а загальний результат — нижче.</p>
+  <div class="card score"><b id="qScore">0 / 0</b><div class="bar"><i id="qBar"></i></div><button class="btn ghost small" id="qReset">Пройти ще раз</button></div>
+  <div id="qList"></div>
+</section>
+
+<footer class="app-foot">SD · MATH · EDU · AI</footer>
+</main>
+
+<script>
+"use strict";
+const R = String.raw;
+const MAC = {"\\arctg":"\\operatorname{arctg}","\\tg":"\\operatorname{tg}","\\ctg":"\\operatorname{ctg}"};
+const COLORS = ['#1F5260','#C9A54F','#B5838D','#6D9DC5','#7FA88A','#D08C60','#8E7DBE','#4E8A8F'];
+function tex(s, display){ try{ return katex.renderToString(s,{displayMode:!!display,throwOnError:false,macros:Object.assign({},MAC)}); }catch(e){ return '<code>'+s+'</code>'; } }
+function renderMath(el){ if(window.renderMathInElement) renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],macros:Object.assign({},MAC),throwOnError:false}); }
+const $ = id => document.getElementById(id);
+
+/* =================== numbers & formatting =================== */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a;}
+function toFrac(x){ if(!isFinite(x)) return null; if(Math.abs(x)<1e-10) return {n:0,d:1};
+  for(let d=1; d<=400; d++){ const n=Math.round(x*d); if(Math.abs(n/d-x) < 1e-8*Math.max(1,Math.abs(x))) return {n,d}; } return null; }
+function fmtDec(x){ return String(+x.toFixed(4)); }
+function texNum(x){ const f=toFrac(x); if(!f) return fmtDec(x); if(f.d===1) return String(f.n); return (f.n<0?'-':'')+R`\frac{${Math.abs(f.n)}}{${f.d}}`; }
+function magTex(c, hasBody){ const a=Math.abs(c); if(hasBody && Math.abs(a-1)<1e-10) return ''; return texNum(a); }
+function joinItems(items){ items = items.filter(Boolean); if(!items.length) return '0'; let s='';
+  items.forEach((it,i)=>{ s += i===0 ? (it.neg?'-':'')+it.tex : (it.neg?' - ':' + ')+it.tex; }); return s; }
+function polyItems(P, v){ v=v||'x'; const it=[]; for(let i=P.length-1;i>=0;i--){ const c=P[i]; if(Math.abs(c)<1e-10) continue;
+  const body = i===0?'':(i===1?v:`${v}^{${i}}`); it.push({neg:c<0, tex: magTex(c, i>0)+body}); } return it; }
+function polyTex(P,v){ return joinItems(polyItems(P,v)); }
+function needsParen(t){ let d=0; for(let i=0;i<t.length;i++){ const ch=t[i]; if(ch==='('||ch==='{')d++; else if(ch===')'||ch==='}')d--; else if(d===0&&i>0&&(ch==='+'||ch==='-')) return true; } return false; }
+function linTex(a){ if(Math.abs(a)<1e-12) return 'x'; return 'x'+(a>0?' - ':' + ')+texNum(Math.abs(a)); }
+function quadTex(p,q){ return joinItems([{neg:false,tex:'x^{2}'}, Math.abs(p)>1e-12?{neg:p<0,tex:magTex(p,true)+'x'}:null, Math.abs(q)>1e-12?{neg:q<0,tex:texNum(Math.abs(q))}:null]); }
+function powTex(base,j){ if(j===1) return base; if(base==='x') return `x^{${j}}`; return `\\left(${base}\\right)^{${j}}`; }
+function fracTerm(c, den){ const a=Math.abs(c), f=toFrac(a); let t;
+  if(f){ if(f.d===1) t=R`\frac{${f.n}}{${den}}`; else { const dd = needsParen(den)?`\\left(${den}\\right)`:den; t=R`\frac{${f.n}}{${f.d}${dd}}`; } }
+  else t=R`\frac{${fmtDec(a)}}{${den}}`;
+  return {neg:c<0, tex:t}; }
+
+/* =================== polynomials (low→high) =================== */
+function ptrim(p){ p=p.map(v=>Math.abs(v)<1e-11?0:v); while(p.length>1&&p[p.length-1]===0)p.pop(); return p.length?p:[0]; }
+function pdeg(p){ p=ptrim(p); return (p.length===1&&p[0]===0)?-1:p.length-1; }
+function padd(a,b){ const n=Math.max(a.length,b.length),r=[]; for(let i=0;i<n;i++) r.push((a[i]||0)+(b[i]||0)); return ptrim(r); }
+function pscale(a,c){ return ptrim(a.map(v=>v*c)); }
+function psub(a,b){ return padd(a,pscale(b,-1)); }
+function pmul(a,b){ const r=new Array(a.length+b.length-1).fill(0); for(let i=0;i<a.length;i++) for(let j=0;j<b.length;j++) r[i+j]+=a[i]*b[j]; return ptrim(r); }
+function ppow(a,k){ let r=[1]; for(let i=0;i<k;i++) r=pmul(r,a); return r; }
+function pder(a){ if(a.length<=1) return [0]; return ptrim(a.slice(1).map((v,i)=>v*(i+1))); }
+function pint(a){ return ptrim([0, ...a.map((v,i)=>v/(i+1))]); }
+function peval(a,x){ let s=0; for(let i=a.length-1;i>=0;i--) s=s*x+a[i]; return s; }
+function pdivmod(a,b){ a=ptrim(a); b=ptrim(b); const db=b.length-1; if(a.length-1<db) return {q:[0],r:a};
+  const q=new Array(a.length-db).fill(0), r=a.slice();
+  for(let i=a.length-1;i>=db;i--){ const c=r[i]/b[db]; q[i-db]=c; for(let j=0;j<=db;j++) r[i-db+j]-=c*b[j]; }
+  return {q:ptrim(q), r:ptrim(r.slice(0,Math.max(db,1)))}; }
+function mono(i){ const a=new Array(i+1).fill(0); a[i]=1; return a; }
+
+/* =================== parser =================== */
+function norm(s){ return s.replace(/[−–]/g,'-').replace(/[·×]/g,'*').replace(/\s+/g,'').replace(/,/g,'.').replace(/X/g,'x').replace(/\*\*/g,'^'); }
+function parsePoly(src){
+  const s=norm(src); let i=0;
+  if(!s) throw new Error('Порожній вираз.');
+  const peek=()=>s[i];
+  function expr(){ let r=term(); while(peek()==='+'||peek()==='-'){ const op=s[i++]; const t=term(); r = op==='+'?padd(r,t):psub(r,t);} return r; }
+  function term(){ let r=unary(); for(;;){ const c=peek();
+      if(c==='*'){ i++; r=pmul(r,unary()); }
+      else if(c==='/'){ i++; const d=unary(); if(pdeg(d)>0||d[0]===0) throw new Error('Ділити можна лише на ненульове число.'); r=pscale(r,1/d[0]); }
+      else if(c==='('||c==='x'||(c&&/[0-9.]/.test(c))){ r=pmul(r,power()); }
+      else break; } return r; }
+  function unary(){ if(peek()==='-'){ i++; return pscale(unary(),-1);} if(peek()==='+'){ i++; return unary(); } return power(); }
+  function power(){ const b=base(); if(peek()==='^'){ i++; let br=false; if(s[i]==='{'){br=true;i++;} let e=''; while(/[0-9]/.test(s[i]||'')) e+=s[i++]; if(br){ if(s[i]!=='}') throw new Error('Не закрита фігурна дужка.'); i++; }
+      if(!e) throw new Error('Після «^» потрібен натуральний показник.'); const k=parseInt(e,10); if(k>30) throw new Error('Занадто великий степінь.'); return ppow(b,k);} return b; }
+  function base(){ const c=peek();
+    if(c==='('){ i++; const r=expr(); if(s[i]!==')') throw new Error('Не закрита дужка.'); i++; return r; }
+    if(c==='x'){ i++; return [0,1]; }
+    const m=s.slice(i).match(/^\d*\.?\d+/); if(m){ i+=m[0].length; return [parseFloat(m[0])]; }
+    throw new Error('Незрозумілий символ: «'+(c||'кінець рядка')+'».'); }
+  const r=expr(); if(i<s.length) throw new Error('Зайвий символ: «'+s[i]+'».'); return r;
+}
+
+/* =================== factorisation =================== */
+function cmul(a,b){return{re:a.re*b.re-a.im*b.im,im:a.re*b.im+a.im*b.re};}
+function cdiv(a,b){const d=b.re*b.re+b.im*b.im;return{re:(a.re*b.re+a.im*b.im)/d,im:(a.im*b.re-a.re*b.im)/d};}
+function dkRoots(p){ const n=p.length-1; let z=[]; let w={re:1,im:0}; const s0={re:.4,im:.9}; for(let k=0;k<n;k++){ w=cmul(w,s0); z.push({re:w.re*1.3,im:w.im*1.3}); }
+  for(let it=0; it<2000; it++){ let md=0; for(let i=0;i<n;i++){ let num={re:p[n],im:0}; for(let k=n-1;k>=0;k--){ num=cmul(num,z[i]); num.re+=p[k]; }
+      let den={re:p[n],im:0}; for(let j=0;j<n;j++) if(j!==i) den=cmul(den,{re:z[i].re-z[j].re,im:z[i].im-z[j].im});
+      const d=cdiv(num,den); z[i]={re:z[i].re-d.re,im:z[i].im-d.im}; md=Math.max(md,Math.hypot(d.re,d.im)); }
+    if(md<1e-15) break; }
+  return z; }
+function factorPoly(poly){
+  poly=ptrim(poly); const d=poly.length-1, out={C:1,lin:[],quad:[]};
+  if(d<0||(d===0&&poly[0]===0)) throw new Error('Знаменник не може дорівнювати нулю.');
+  if(d===0){ out.C=poly[0]; return out; }
+  out.C=poly[d]; let m=pscale(poly,1/poly[d]);
+  const addL=a=>{ const f=out.lin.find(o=>Math.abs(o.a-a)<1e-6); if(f) f.k++; else out.lin.push({a:Math.abs(a)<1e-12?0:a,k:1}); };
+  const addQ=(p,q)=>{ const f=out.quad.find(o=>Math.abs(o.p-p)<1e-6&&Math.abs(o.q-q)<1e-6); if(f) f.m++; else out.quad.push({p,q,m:1}); };
+  // rational roots
+  let fr=m.map(toFrac);
+  if(m.length-1>2 && fr.every(Boolean)){
+    let L=1; fr.forEach(f=>{ L=L*f.d/gcd(L,f.d); }); let ip=m.map(v=>Math.round(v*L));
+    const divs=n=>{ n=Math.abs(n); const r=[]; for(let k=1;k<=Math.min(n,5000);k++) if(n%k===0) r.push(k); return r; };
+    let guard=0;
+    while(m.length-1>2 && guard++<40){
+      if(Math.abs(m[0])<1e-12){ addL(0); m=m.slice(1); ip=ip.slice(1); continue; }
+      const cands=[]; divs(ip[0]).forEach(p=>divs(ip[ip.length-1]).forEach(q=>{ cands.push(p/q,-p/q); }));
+      const r=cands.find(c=>Math.abs(peval(m,c))<1e-9*Math.max(1,Math.abs(c)**(m.length-1)));
+      if(r===undefined) break; addL(r); m=pdivmod(m,[-r,1]).q; ip=m.map(v=>Math.round(v*L)); }
+  }
+  if(m.length-1===1) addL(-m[0]);
+  else if(m.length-1===2){ const p=m[1],q=m[0],D=p*p-4*q; if(D<-1e-11) addQ(p,q); else { const sq=Math.sqrt(Math.max(D,0)); addL((-p+sq)/2); addL((-p-sq)/2); } }
+  else if(m.length-1>2){ const z=dkRoots(m); const reals=[], ups=[];
+    z.forEach(r=>{ if(Math.abs(r.im)<1e-6*Math.max(1,Math.abs(r.re))) reals.push(r.re); else if(r.im>0) ups.push(r); });
+    const nComplexPairs=(z.length-reals.length)/2;
+    if(ups.length!==nComplexPairs) throw new Error('Не вдалося надійно розкласти знаменник. Запишіть його як добуток множників степеня ≤ 2.');
+    reals.forEach(a=>addL(Math.abs(Math.round(a)-a)<1e-7?Math.round(a):a)); ups.forEach(r=>addQ(-2*r.re, r.re*r.re+r.im*r.im)); }
+  return out;
+}
+function mergeF(T,F,k){ T.C*=Math.pow(F.C,k);
+  F.lin.forEach(l=>{ const f=T.lin.find(o=>Math.abs(o.a-l.a)<1e-6); if(f) f.k+=l.k*k; else T.lin.push({a:l.a,k:l.k*k}); });
+  F.quad.forEach(l=>{ const f=T.quad.find(o=>Math.abs(o.p-l.p)<1e-6&&Math.abs(o.q-l.q)<1e-6); if(f) f.m+=l.m*k; else T.quad.push({p:l.p,q:l.q,m:l.m*k}); }); }
+function parseFactored(src){
+  let s=norm(src); if(!s) throw new Error('Введіть знаменник.');
+  // a top-level sum → whole string is one factor
+  let d=0, top=false; for(let i=0;i<s.length;i++){ const c=s[i]; if(c==='(')d++; else if(c===')')d--; else if(d===0&&i>0&&(c==='+'||c==='-')&&s[i-1]!=='^'&&s[i-1]!=='*') top=true; }
+  if(top) s='('+s+')';
+  const T={C:1,lin:[],quad:[]}; let i=0;
+  const readPow=()=>{ if(s[i]==='^'){ i++; let e=''; if(s[i]==='{')i++; while(/[0-9]/.test(s[i]||'')) e+=s[i++]; if(s[i]==='}')i++; const k=parseInt(e,10); if(!k) throw new Error('Після «^» потрібен натуральний показник.'); return k;} return 1; };
+  while(i<s.length){ const c=s[i];
+    if(c==='*'){ i++; continue; }
+    if(c==='('){ let dep=1,j=i+1; while(j<s.length&&dep){ if(s[j]==='(')dep++; else if(s[j]===')')dep--; j++; } if(dep) throw new Error('Не закрита дужка.');
+      const inner=s.slice(i+1,j-1); i=j; const k=readPow(); mergeF(T,factorPoly(parsePoly(inner)),k); continue; }
+    if(c==='x'){ i++; const k=readPow(); mergeF(T,{C:1,lin:[{a:0,k:1}],quad:[]},k); continue; }
+    if(c==='-'&&i===0){ T.C*=-1; i++; continue; }
+    const m=s.slice(i).match(/^\d*\.?\d+/); if(m){ i+=m[0].length; const k=readPow(); T.C*=Math.pow(parseFloat(m[0]),k); continue; }
+    throw new Error('Незрозумілий символ у знаменнику: «'+c+'».'); }
+  if(!T.lin.length&&!T.quad.length) throw new Error('Знаменник має містити змінну x.');
+  if(T.C===0) throw new Error('Знаменник не може дорівнювати нулю.');
+  const deg=T.lin.reduce((s,l)=>s+l.k,0)+T.quad.reduce((s,q)=>s+2*q.m,0); if(deg>14) throw new Error('Степінь знаменника більший за 14 — спростіть задачу.');
+  T.lin.sort((a,b)=>a.a-b.a);
+  return T; }
+function monicOf(F){ let r=[1]; F.lin.forEach(l=>{ r=pmul(r,ppow([-l.a,1],l.k)); }); F.quad.forEach(q=>{ r=pmul(r,ppow([q.q,q.p,1],q.m)); }); return r; }
+function factoredTex(F, withC){ let s=''; if(withC!==false && Math.abs(F.C-1)>1e-12){ s+= Math.abs(F.C+1)<1e-12?'-':texNum(F.C); }
+  F.lin.forEach(l=>{ const b=linTex(l.a); s+= (l.k===1&&b!=='x') ? `\\left(${b}\\right)` : powTex(b,l.k); });
+  F.quad.forEach(q=>{ const b=quadTex(q.p,q.q); s+= q.m===1?`\\left(${b}\\right)`:powTex(b,q.m); }); return s||'1'; }
+
+/* =================== linear solve =================== */
+function solve(A,b){ const n=b.length, M=A.map((r,i)=>[...r,b[i]]);
+  for(let c=0;c<n;c++){ let p=c; for(let r=c+1;r<n;r++) if(Math.abs(M[r][c])>Math.abs(M[p][c])) p=r;
+    if(Math.abs(M[p][c])<1e-12) throw new Error('Вироджена система — перевірте вхідні дані.'); [M[c],M[p]]=[M[p],M[c]];
+    for(let r=0;r<n;r++) if(r!==c){ const f=M[r][c]/M[c][c]; if(f) for(let k=c;k<=n;k++) M[r][k]-=f*M[c][k]; } }
+  return M.map((r,i)=>{ const v=r[n]/r[i]; const f=toFrac(v); return f? f.n/f.d : v; }); }
+
+/* =================== partial fractions =================== */
+function partialFractions(P, F){
+  const Qm=monicOf(F), Pm=pscale(P,1/F.C); let W=[0], Rm=Pm;
+  if(pdeg(Pm)>=pdeg(Qm)){ const d=pdivmod(Pm,Qm); W=d.q; Rm=d.r; }
+  const n=Qm.length-1, cols=[], meta=[];
+  F.lin.forEach((l,fi)=>{ for(let j=1;j<=l.k;j++){ cols.push(pdivmod(Qm,ppow([-l.a,1],j)).q); meta.push({type:'L',fi,j,a:l.a}); } });
+  F.quad.forEach((q,qi)=>{ for(let j=1;j<=q.m;j++){ const b=pdivmod(Qm,ppow([q.q,q.p,1],j)).q; cols.push(pmul([0,1],b)); meta.push({type:'QM',fi:F.lin.length+qi,j,p:q.p,q:q.q}); cols.push(b); meta.push({type:'QN',fi:F.lin.length+qi,j,p:q.p,q:q.q}); } });
+  const A=[], rhs=[]; for(let r=0;r<n;r++){ A.push(cols.map(c=>c[r]||0)); rhs.push(Rm[r]||0); }
+  const x=solve(A,rhs);
+  const terms=[]; for(let i=0;i<meta.length;i++){ const m=meta[i];
+    if(m.type==='L') terms.push({type:'L',a:m.a,j:m.j,A:x[i],fi:m.fi});
+    else if(m.type==='QM'){ terms.push({type:'Q',p:m.p,q:m.q,j:m.j,M:x[i],N:x[i+1],fi:m.fi}); i++; } }
+  return {W, Rm, Qm, terms, n, Pm};
+}
+function termFn(t){ if(t.type==='L') return x=>t.A/Math.pow(x-t.a,t.j); return x=>(t.M*x+t.N)/Math.pow(x*x+t.p*x+t.q,t.j); }
+function termTex(t){ if(t.type==='L'){ if(Math.abs(t.A)<1e-12) return null; return fracTerm(t.A, powTex(linTex(t.a),t.j)); }
+  if(Math.abs(t.M)<1e-12&&Math.abs(t.N)<1e-12) return null;
+  const neg = t.M<-1e-12 || (Math.abs(t.M)<1e-12&&t.N<0); const s=neg?-1:1;
+  const num = polyTex(ptrim([s*t.N, s*t.M])); const den=powTex(quadTex(t.p,t.q),t.j);
+  if(Math.abs(t.M)<1e-12) return fracTerm(t.N, den);
+  return {neg, tex:R`\frac{${num}}{${den}}`}; }
+function surd(s2){ const f=toFrac(s2); if(!f||f.n<=0) return null; let N=f.n*f.d; if(N>1e7) return null; let a=1,b=N; for(let k=2;k*k<=b;k++) while(b%(k*k)===0){ b/=k*k; a*=k; }
+  let rn=a, rd=f.d; const g=gcd(rn,rd); return {rn:rn/g, rd:rd/g, b}; }
+function Icoeffs(j,s2){ if(j===1) return {rat:[],atan:1}; const pr=Icoeffs(j-1,s2); const al=1/(2*(j-1)*s2), be=(2*j-3)/(2*(j-1)*s2);
+  return {rat:[{pow:j-1,c:al}, ...pr.rat.map(r=>({pow:r.pow,c:r.c*be}))], atan:pr.atan*be}; }
+function atanItem(c0,p,s2){ const sd=surd(s2);
+  if(!sd){ const s=Math.sqrt(s2), k=c0/s; return {neg:k<0, tex:magTex(k,true)+R`\arctg\frac{${polyTex([p/2,1])}}{${fmtDec(s)}}`}; }
+  const k=c0/((sd.rn/sd.rd)*sd.b); const f=toFrac(Math.abs(k)); let coef;
+  if(sd.b===1) coef=magTex(k,true);
+  else if(f){ const nn=f.n===1?'':f.n; coef = f.d===1 ? `${nn}\\sqrt{${sd.b}}` : R`\frac{${nn}\sqrt{${sd.b}}}{${f.d}}`; }
+  else coef=fmtDec(Math.abs(k))+`\\sqrt{${sd.b}}`;
+  const numP=pscale([p/2,1], sd.rd); const denT=(sd.rn===1?'':String(sd.rn))+(sd.b===1?'':`\\sqrt{${sd.b}}`);
+  const arg = denT ? R`\frac{${polyTex(numP)}}{${denT}}` : (Math.abs(numP[0])<1e-12&&Math.abs(numP[1]-1)<1e-12 ? ' x' : `\\left(${polyTex(numP)}\\right)`);
+  return {neg:k<0, tex:coef+R`\arctg`+arg}; }
+function termAnti(t){ const items=[];
+  if(t.type==='L'){ if(Math.abs(t.A)<1e-12) return items; const b=linTex(t.a);
+    if(t.j===1) items.push({neg:t.A<0, tex:magTex(t.A,true)+R`\ln\left|${b}\right|`});
+    else items.push(fracTerm(-t.A/(t.j-1), powTex(b,t.j-1)));
+    return items; }
+  const {p,q,j,M,N}=t, Qt=quadTex(p,q), s2=q-p*p/4;
+  if(Math.abs(M)>1e-12){ if(j===1) items.push({neg:M<0, tex:magTex(M/2,true)+R`\ln\left(${Qt}\right)`}); else items.push(fracTerm(-M/(2*(j-1)), powTex(Qt,j-1))); }
+  const Np=N-M*p/2;
+  if(Math.abs(Np)>1e-12){ const ic=Icoeffs(j,s2);
+    ic.rat.forEach(r=>{ const c=Np*r.c; items.push({neg:c<0, tex:R`\frac{${polyTex(pscale([p/2,1],Math.abs(c)))}}{${powTex(Qt,r.pow)}}`}); });
+    items.push(atanItem(Np*ic.atan,p,s2)); }
+  return items; }
+function termAntiFn(t){ if(t.type==='L'){ if(t.j===1) return x=>t.A*Math.log(Math.abs(x-t.a)); return x=>-t.A/((t.j-1)*Math.pow(x-t.a,t.j-1)); }
+  const {p,q,j,M,N}=t, s2=q-p*p/4, s=Math.sqrt(s2), Np=N-M*p/2, ic=Icoeffs(j,s2);
+  return x=>{ const Qx=x*x+p*x+q, tt=x+p/2; let v = j===1 ? M/2*Math.log(Qx) : -M/(2*(j-1)*Math.pow(Qx,j-1));
+    ic.rat.forEach(r=>{ v+=Np*r.c*tt/Math.pow(Qx,r.pow); }); v+=Np*ic.atan/s*Math.atan(tt/s); return v; }; }
+function letters(n){ const L='ABCDEFGHKLMNPRSTUVWZ'; const r=[]; for(let i=0;i<n;i++) r.push(i<L.length?L[i]:'A_{'+(i+1)+'}'); return r; }
+
+/* =================== plotting =================== */
+function setupCanvas(cv){ const dpr=window.devicePixelRatio||1, w=cv.clientWidth||600, h=cv.clientHeight||300;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); }
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,w,h}; }
+function niceStep(range,target){ const raw=range/target, p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; return (m<1.5?1:m<3?2:m<7?5:10)*p; }
+function autoY(fns,x0,x1){ const v=[]; fns.forEach(f=>{ for(let i=0;i<=500;i++){ const y=f(x0+(x1-x0)*i/500); if(isFinite(y)) v.push(y);} });
+  if(!v.length) return [-5,5]; v.sort((a,b)=>a-b); let lo=v[Math.floor(v.length*.07)], hi=v[Math.min(v.length-1,Math.floor(v.length*.93))];
+  if(hi-lo<1e-6){ lo-=1; hi+=1; } const pad=(hi-lo)*.35; lo-=pad; hi+=pad; const r=hi-lo; if(lo>0) lo=-0.08*r; if(hi<0) hi=0.08*r; return [lo,hi]; }
+function fmtTick(v,st){ const d=Math.max(0,-Math.floor(Math.log10(st))); return (+v.toFixed(d)).toString(); }
+function drawPlot(cv,o){ const {ctx,w,h}=setupCanvas(cv); const dark=!!o.dark; const pad={l:44,r:12,t:12,b:26};
+  const X=x=>pad.l+(x-o.x0)/(o.x1-o.x0)*(w-pad.l-pad.r), Y=y=>pad.t+(o.y1-y)/(o.y1-o.y0)*(h-pad.t-pad.b);
+  ctx.clearRect(0,0,w,h); ctx.fillStyle=dark?'#0f1a28':'#fff'; ctx.fillRect(0,0,w,h);
+  const sx=niceStep(o.x1-o.x0,Math.max(4,w/90)), sy=niceStep(o.y1-o.y0,Math.max(3,h/60));
+  ctx.lineWidth=1; ctx.font='11px Manrope, sans-serif'; ctx.fillStyle=dark?'rgba(243,241,235,.5)':'#7a8590';
+  for(let x=Math.ceil(o.x0/sx)*sx;x<=o.x1+1e-9;x+=sx){ ctx.strokeStyle=dark?'rgba(243,241,235,.07)':'rgba(16,28,43,.06)'; ctx.beginPath(); ctx.moveTo(X(x),pad.t); ctx.lineTo(X(x),h-pad.b); ctx.stroke(); ctx.textAlign='center'; ctx.fillText(fmtTick(x,sx),X(x),h-8); }
+  for(let y=Math.ceil(o.y0/sy)*sy;y<=o.y1+1e-9;y+=sy){ ctx.strokeStyle=dark?'rgba(243,241,235,.07)':'rgba(16,28,43,.06)'; ctx.beginPath(); ctx.moveTo(pad.l,Y(y)); ctx.lineTo(w-pad.r,Y(y)); ctx.stroke(); ctx.textAlign='right'; ctx.fillText(fmtTick(y,sy),pad.l-6,Y(y)+4); }
+  ctx.strokeStyle=dark?'rgba(243,241,235,.45)':'rgba(16,28,43,.55)'; ctx.lineWidth=1.2;
+  if(o.y0<0&&o.y1>0){ ctx.beginPath(); ctx.moveTo(pad.l,Y(0)); ctx.lineTo(w-pad.r,Y(0)); ctx.stroke(); }
+  if(o.x0<0&&o.x1>0){ ctx.beginPath(); ctx.moveTo(X(0),pad.t); ctx.lineTo(X(0),h-pad.b); ctx.stroke(); }
+  ctx.save(); ctx.beginPath(); ctx.rect(pad.l,pad.t,w-pad.l-pad.r,h-pad.t-pad.b); ctx.clip();
+  if(o.fill){ const fl=o.fill; ctx.fillStyle=fl.color; ctx.beginPath(); ctx.moveTo(X(fl.a),Y(0)); const N=200; for(let i=0;i<=N;i++){ const x=fl.a+(fl.b-fl.a)*i/N; let y=fl.f(x); if(!isFinite(y)) y=0; ctx.lineTo(X(x),Y(Math.max(o.y0-10,Math.min(o.y1+10,y)))); } ctx.lineTo(X(fl.b),Y(0)); ctx.closePath(); ctx.fill(); }
+  (o.poles||[]).forEach(p=>{ if(p<o.x0||p>o.x1) return; ctx.strokeStyle='rgba(181,131,141,.75)'; ctx.setLineDash([5,5]); ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(X(p),pad.t); ctx.lineTo(X(p),h-pad.b); ctx.stroke(); ctx.setLineDash([]); });
+  (o.fns||[]).forEach(fn=>{ ctx.strokeStyle=fn.color; ctx.lineWidth=fn.w||2; ctx.globalAlpha=fn.alpha==null?1:fn.alpha; ctx.setLineDash(fn.dash||[]);
+    if(fn.glow){ ctx.shadowColor=fn.color; ctx.shadowBlur=fn.glow; }
+    ctx.beginPath(); let pen=false, prev=0; const N=Math.max(400,Math.round(w*1.6)), xe=fn.xmax==null?o.x1:Math.min(o.x1,fn.xmax), xs=fn.xmin==null?o.x0:Math.max(o.x0,fn.xmin);
+    for(let i=0;i<=N;i++){ const x=xs+(xe-xs)*i/N, y=fn.f(x); if(!isFinite(y)){ pen=false; continue; } let sy=Y(y); sy=Math.max(-h,Math.min(2*h,sy));
+      if(pen&&Math.abs(sy-prev)>h*1.1){ pen=false; } if(!pen){ ctx.moveTo(X(x),sy); pen=true; } else ctx.lineTo(X(x),sy); prev=sy; }
+    ctx.stroke(); ctx.shadowBlur=0; ctx.globalAlpha=1; ctx.setLineDash([]); });
+  if(o.extra) o.extra(ctx,X,Y,w,h);
+  ctx.restore();
+  return {X,Y,w,h,pad}; }
+
+/* =================== navigation =================== */
+function setHash(h){ try{ history.replaceState(null,'','#'+h); }catch(e){} }
+const SECTIONS=['theory','sub','parts','pf','ostr','binom','anim','applied','examples','quiz'];
+function show(id){ if(!SECTIONS.includes(id)) id='theory';
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active',a.dataset.s===id));
+  $('progMini').style.width=((SECTIONS.indexOf(id)+1)/SECTIONS.length*100)+'%';
+  $('sidebar').classList.remove('open'); $('scrim').classList.remove('show'); try{ window.scrollTo(0,0); }catch(e){}
+  requestAnimationFrame(()=>{ if(id==='sub') runSub(); if(id==='parts') runParts(); if(id==='pf') runPF(); if(id==='ostr') runOG(); if(id==='binom') runB(); if(id==='applied') drawLog(); if(id==='anim') animReset(); });
+  ANIM.visible = id==='anim'; }
+document.querySelectorAll('.nav a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); setHash(a.dataset.s); show(a.dataset.s); }));
+document.querySelectorAll('.toc a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); const t=document.querySelector(a.getAttribute('href')); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }));
+document.querySelectorAll('.golab').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); setHash(a.dataset.go); show(a.dataset.go); }));
+$('menuBtn').onclick=()=>{ $('sidebar').classList.add('open'); $('scrim').classList.add('show'); };
+$('scrim').onclick=()=>{ $('sidebar').classList.remove('open'); $('scrim').classList.remove('show'); };
+
+/* =================== theory: cases =================== */
+const CASES=[
+ [R`\frac{P(x)}{(x-a)(x-b)(x-c)}=\frac{A}{x-a}+\frac{B}{x-b}+\frac{C}{x-c}`, R`\text{Інтеграл: } A\ln|x-a|+B\ln|x-b|+C\ln|x-c|+C_0.\ \ \text{Коефіцієнти: } A=\frac{P(a)}{(a-b)(a-c)},\ \dots`],
+ [R`\frac{P(x)}{(x-a)^3(x-b)}=\frac{A_1}{x-a}+\frac{A_2}{(x-a)^2}+\frac{A_3}{(x-a)^3}+\frac{B}{x-b}`, R`\text{Кратний корінь дає ланцюжок дробів; інтеграли типу II — раціональні: } -\frac{A_2}{x-a}-\frac{A_3}{2(x-a)^2}.`],
+ [R`\frac{P(x)}{(x-a)(x^2+px+q)}=\frac{A}{x-a}+\frac{Mx+N}{x^2+px+q},\quad p^2-4q<0`, R`\text{Квадратний тричлен дає логарифм і арктангенс: } \frac M2\ln(x^2+px+q)+\frac{N-Mp/2}{\sqrt{q-p^2/4}}\arctg\frac{x+p/2}{\sqrt{q-p^2/4}}.`],
+ [R`\frac{P(x)}{(x^2+px+q)^2}=\frac{M_1x+N_1}{x^2+px+q}+\frac{M_2x+N_2}{(x^2+px+q)^2}`, R`\text{Потрібна рекурентна формула для } I_2 \text{ — або одразу метод Остроградського.}`]];
+function showCase(i){ $('caseBox').innerHTML=tex(CASES[i][0],true)+'<div style="text-align:center">'+tex(CASES[i][1],false)+'</div>'; document.querySelectorAll('#caseChips .chip').forEach(c=>c.classList.toggle('on',+c.dataset.c===i)); }
+document.querySelectorAll('#caseChips .chip').forEach(c=>c.onclick=()=>showCase(+c.dataset.c));
+
+/* =================== symbolic expressions (for substitution & parts) =================== */
+const E={
+ N:v=>({t:'n',v}), X:{t:'x'}, C:name=>({t:'c',name}),
+ isN:(e,v)=>e.t==='n'&&(v===undefined||Math.abs(e.v-v)<1e-12),
+ neg(a){ if(a.t==='n') return E.N(-a.v); if(a.t==='neg') return a.a; return {t:'neg',a}; },
+ add(a,b){ if(a.t==='n'&&b.t==='n') return E.N(a.v+b.v); if(E.isN(a,0)) return b; if(E.isN(b,0)) return a;
+   if(b.t==='neg') return E.sub(a,b.a); if(b.t==='n'&&b.v<0) return E.sub(a,E.N(-b.v)); if(a.t==='neg') return E.sub(b,a.a); return {t:'+',a,b}; },
+ sub(a,b){ if(a.t==='n'&&b.t==='n') return E.N(a.v-b.v); if(E.isN(b,0)) return a; if(E.isN(a,0)) return E.neg(b);
+   if(b.t==='neg') return E.add(a,b.a); if(b.t==='n'&&b.v<0) return E.add(a,E.N(-b.v)); return {t:'-',a,b}; },
+ rank(e){ if(e.t==='n') return 0; if(e.t==='c') return 1; if(!E.hasF(e)) return 2; return 3; },
+ mul(a,b){ if(a.t==='n'&&b.t==='n') return E.N(a.v*b.v); if(E.isN(a,0)||E.isN(b,0)) return E.N(0);
+   if(E.isN(a,1)) return b; if(E.isN(b,1)) return a; if(E.isN(a,-1)) return E.neg(b); if(E.isN(b,-1)) return E.neg(a);
+   if(a.t==='neg') return E.neg(E.mul(a.a,b)); if(b.t==='neg') return E.neg(E.mul(a,b.a));
+   if(a.t==='n'&&a.v<0) return E.neg(E.mul(E.N(-a.v),b)); if(b.t==='n'&&b.v<0) return E.neg(E.mul(a,E.N(-b.v)));
+   if(b.t==='/'&&E.isN(b.a,1)) return E.div(a,b.b); if(a.t==='/'&&E.isN(a.a,1)) return E.div(b,a.b);
+   if(a.t==='n'&&b.t==='/') return E.div(E.mul(a,b.a),b.b);
+   if(a.t==='/'&&a.a.t==='n'&&b.t!=='n') return E.div(E.mul(a.a,b),a.b);
+   if(b.t==='/'&&b.a.t==='n'&&a.t==='n') return E.div(E.N(a.v*b.a.v),b.b);
+   if(b.t==='/'&&b.a.t==='n'&&a.t!=='n') return E.div(E.mul(b.a,a),b.b);
+   if(a.t==='n'&&b.t==='*'&&b.a.t==='n') return E.mul(E.N(a.v*b.a.v),b.b);
+   if(a.t==='x'&&b.t==='x') return E.pow(E.X,E.N(2));
+   if(E.rank(b)<E.rank(a)) return E.mul(b,a);
+   if(a.t!=='n'&&b.t==='*'&&b.a.t==='n') return E.mul(b.a,E.mul(a,b.b));
+   return {t:'*',a,b}; },
+ div(a,b){ if(E.isN(b,1)) return a; if(E.isN(a,0)) return E.N(0); if(b.t==='n'&&Math.abs(b.v)<1e-15) throw new Error('Ділення на нуль.');
+   if(a.t==='neg') return E.neg(E.div(a.a,b)); if(b.t==='neg') return E.neg(E.div(a,b.a));
+   if(a.t==='n'&&a.v<0) return E.neg(E.div(E.N(-a.v),b));
+   if(a.t==='n'&&b.t==='n'){ const q=a.v/b.v; if(Math.abs(q-Math.round(q))<1e-12) return E.N(Math.round(q)); return E.N(q); }
+   if(a.t==='*'&&a.a.t==='n'&&b.t==='n') return E.mul(E.N(a.a.v/b.v),a.b);
+   if(b.t==='n') return E.mul(E.N(1/b.v),a);
+   if(a.t==='/') return E.div(a.a,E.mul(a.b,b));
+   return {t:'/',a,b}; },
+ pow(a,b){ if(E.isN(b,0)) return E.N(1); if(E.isN(b,1)) return a; if(a.t==='n'&&b.t==='n'&&Number.isInteger(b.v)) return E.N(Math.pow(a.v,b.v));
+   if(a.t==='c'&&a.name==='e') return E.f('exp',b); if(a.t==='^'&&a.b.t==='n'&&b.t==='n') return E.pow(a.a,E.N(a.b.v*b.v));
+   if(b.t==='n'&&b.v<0) return E.div(E.N(1),E.pow(a,E.N(-b.v)));
+   if(b.t==='n'&&Math.abs(b.v-0.5)<1e-12) return E.f('sqrt',a);
+   return {t:'^',a,b}; },
+ f(name,a){ if(name==='ln'&&a.t==='f'&&a.name==='exp') return a.a; if(name==='exp'&&a.t==='n'&&a.v===0) return E.N(1); if(name==='ln'&&a.t==='c'&&a.name==='e') return E.N(1); return {t:'f',name,a}; },
+ hasX(e){ return e.t==='x'||(e.a&&E.hasX(e.a))||(e.b&&E.hasX(e.b)); },
+ hasF(e){ return e.t==='f'||(e.a&&E.hasF(e.a))||(e.b&&E.hasF(e.b)); },
+ size(e){ return 1+(e.a?E.size(e.a):0)+(e.b?E.size(e.b):0); }
+};
+const FN_ALIASES={sin:'sin',cos:'cos',tg:'tg',tan:'tg',ctg:'ctg',cot:'ctg',exp:'exp',ln:'ln',log:'ln',sqrt:'sqrt',arctg:'arctg',arctan:'arctg',atan:'arctg',arcsin:'arcsin',asin:'arcsin',arccos:'arccos',acos:'arccos',abs:'abs'};
+function parseExpr(src){
+  let s=src.replace(/[−–]/g,'-').replace(/[·×]/g,'*').replace(/π/g,'pi').replace(/√/g,'sqrt').replace(/,/g,'.').replace(/\*\*/g,'^').replace(/\s+/g,' ').trim();
+  if(!s) throw new Error('Порожній вираз.');
+  const toks=[]; let i=0; const names=Object.keys(FN_ALIASES).sort((a,b)=>b.length-a.length);
+  while(i<s.length){ const c=s[i]; if(c===' '){i++;continue;}
+    const m=s.slice(i).match(/^\d*\.?\d+/); if(m){ toks.push({k:'n',v:parseFloat(m[0])}); i+=m[0].length; continue; }
+    if('+-*/^()'.includes(c)){ toks.push({k:c}); i++; continue; }
+    const low=s.slice(i).toLowerCase(); const nm=names.find(n=>low.startsWith(n)); if(nm){ toks.push({k:'f',v:FN_ALIASES[nm]}); i+=nm.length; continue; }
+    if(low.startsWith('pi')){ toks.push({k:'c',v:'pi'}); i+=2; continue; }
+    if(c==='x'||c==='X'){ toks.push({k:'x'}); i++; continue; }
+    if(c==='e'){ toks.push({k:'c',v:'e'}); i++; continue; }
+    throw new Error('Незрозумілий символ: «'+c+'». Змінна — лише x.'); }
+  let p=0; const pk=()=>toks[p]?toks[p].k:null;
+  function expr(){ let r=term(); while(pk()==='+'||pk()==='-'){ const o=toks[p++].k; const t=term(); r=o==='+'?E.add(r,t):E.sub(r,t);} return r; }
+  function term(){ let r=unary(); for(;;){ const k=pk(); if(k==='*'){p++; r=E.mul(r,unary());} else if(k==='/'){p++; r=E.div(r,unary());} else if(k==='n'||k==='x'||k==='c'||k==='f'||k==='('){ r=E.mul(r,power()); } else break; } return r; }
+  function unary(){ if(pk()==='-'){p++; return E.neg(unary());} if(pk()==='+'){p++; return unary();} return power(); }
+  function power(){ const b=primary(); if(pk()==='^'){ p++; const e=unary(); return E.pow(b,e);} return b; }
+  function primary(){ const t=toks[p]; if(!t) throw new Error('Вираз обірвано.');
+    if(t.k==='n'){p++; return E.N(t.v);} if(t.k==='x'){p++; return E.X;} if(t.k==='c'){p++; return E.C(t.v);}
+    if(t.k==='('){ p++; const r=expr(); if(pk()!==')') throw new Error('Не закрита дужка.'); p++; return r; }
+    if(t.k==='f'){ p++; let ex=null; if(pk()==='^'){ p++; ex=primary(); } const arg = pk()==='(' ? primary() : power(); const fe=E.f(t.v,arg); return ex?E.pow(fe,ex):fe; }
+    throw new Error('Неочікуваний символ «'+t.k+'».'); }
+  const r=expr(); if(p<toks.length) throw new Error('Зайвий символ «'+toks[p].k+'».'); return r;
+}
+function D(e){ switch(e.t){
+  case 'n': case 'c': return E.N(0);
+  case 'x': return E.N(1);
+  case '+': return E.add(D(e.a),D(e.b));
+  case '-': return E.sub(D(e.a),D(e.b));
+  case 'neg': return E.neg(D(e.a));
+  case '*': return E.add(E.mul(D(e.a),e.b),E.mul(e.a,D(e.b)));
+  case '/': if(!E.hasX(e.b)) return E.div(D(e.a),e.b); return E.div(E.sub(E.mul(D(e.a),e.b),E.mul(e.a,D(e.b))),E.pow(e.b,E.N(2)));
+  case '^': { const {a,b}=e;
+    if(!E.hasX(b)){ const nb = b.t==='n'?E.N(b.v-1):E.sub(b,E.N(1)); return E.mul(E.mul(b,E.pow(a,nb)),D(a)); }
+    if(!E.hasX(a)) return E.mul(E.mul(e,E.f('ln',a)),D(b));
+    return E.mul(e,E.add(E.mul(D(b),E.f('ln',a)),E.div(E.mul(b,D(a)),a))); }
+  case 'f': { const a=e.a; let o;
+    switch(e.name){ case 'sin': o=E.f('cos',a); break; case 'cos': o=E.neg(E.f('sin',a)); break;
+      case 'tg': o=E.div(E.N(1),E.pow(E.f('cos',a),E.N(2))); break; case 'ctg': o=E.neg(E.div(E.N(1),E.pow(E.f('sin',a),E.N(2)))); break;
+      case 'exp': o=e; break; case 'ln': o=E.div(E.N(1),a); break; case 'sqrt': o=E.div(E.N(1),E.mul(E.N(2),e)); break;
+      case 'arctg': o=E.div(E.N(1),E.add(E.N(1),E.pow(a,E.N(2)))); break;
+      case 'arcsin': o=E.div(E.N(1),E.f('sqrt',E.sub(E.N(1),E.pow(a,E.N(2))))); break;
+      case 'arccos': o=E.neg(E.div(E.N(1),E.f('sqrt',E.sub(E.N(1),E.pow(a,E.N(2)))))); break;
+      case 'abs': o=E.div(a,e); break; }
+    const da=D(a); if(E.isN(da,1)) return o; return E.mul(da,o); } } }
+function ev(e,x){ switch(e.t){ case 'n': return e.v; case 'x': return x; case 'c': return e.name==='pi'?Math.PI:Math.E;
+  case '+': return ev(e.a,x)+ev(e.b,x); case '-': return ev(e.a,x)-ev(e.b,x); case 'neg': return -ev(e.a,x);
+  case '*': return ev(e.a,x)*ev(e.b,x); case '/': return ev(e.a,x)/ev(e.b,x);
+  case '^': { const A=ev(e.a,x), B=ev(e.b,x); if(A<0&&e.b.t==='n'){ const f=toFrac(B); if(f&&f.d%2===1) return (f.n%2===0?1:-1)*Math.pow(-A,B); } return Math.pow(A,B); }
+  case 'f': { const v=ev(e.a,x); switch(e.name){ case 'sin':return Math.sin(v); case 'cos':return Math.cos(v); case 'tg':return Math.tan(v); case 'ctg':return 1/Math.tan(v);
+    case 'exp':return Math.exp(v); case 'ln':return Math.log(v); case 'sqrt':return Math.sqrt(v); case 'arctg':return Math.atan(v); case 'arcsin':return Math.asin(v); case 'arccos':return Math.acos(v); case 'abs':return Math.abs(v);} } }
+  return NaN; }
+const PREC={'+':1,'-':1,'neg':2,'*':3,'/':6,'^':4,'f':5,'n':6,'x':6,'c':6};
+function prec(e){ if(e.t==='n'&&(e.v<0||toFrac(e.v)&&toFrac(e.v).d!==1)) return e.v<0?2:6; return PREC[e.t]; }
+function par(e,need){ const t=etex(e); return need?`\\left(${t}\\right)`:t; }
+const FNTEX={sin:'\\sin',cos:'\\cos',tg:'\\tg',ctg:'\\ctg',ln:'\\ln',arctg:'\\arctg',arcsin:'\\arcsin',arccos:'\\arccos'};
+function isAtomArg(a){ return a.t==='x'||a.t==='c'||(a.t==='n'&&a.v>=0)||(a.t==='^'&&a.a.t==='x'); }
+function etex(e){ switch(e.t){
+  case 'n': return texNum(e.v);
+  case 'x': return 'x';
+  case 'c': return e.name==='pi'?'\\pi':'e';
+  case '+': return etex(e.a)+' + '+etex(e.b);
+  case '-': return etex(e.a)+' - '+par(e.b,prec(e.b)<=2);
+  case 'neg': return '-'+par(e.a,prec(e.a)<=2);
+  case '*': { const L=par(e.a,prec(e.a)<3), Rr=par(e.b,prec(e.b)<3||e.b.t==='n');
+     const sep = (e.b.t==='n'||(e.a.t==='n'&&e.b.t==='n')) ? '\\cdot ' : (e.b.t==='f'||e.a.t==='f'?'\\,':' '); return L+sep+Rr; }
+  case '/': return `\\frac{${etex(e.a)}}{${etex(e.b)}}`;
+  case '^': { if(e.a.t==='f'&&FNTEX[e.a.name]&&e.b.t==='n'){ return `${FNTEX[e.a.name]}^{${etex(e.b)}}`+(isAtomArg(e.a.a)?' '+etex(e.a.a):`\\left(${etex(e.a.a)}\\right)`); }
+     const base = (e.a.t==='x'||e.a.t==='c'||(e.a.t==='n'&&e.a.v>=0&&Number.isInteger(e.a.v)))?etex(e.a):`\\left(${etex(e.a)}\\right)`; return `${base}^{${etex(e.b)}}`; }
+  case 'f': { const a=e.a; if(e.name==='exp') return `e^{${etex(a)}}`; if(e.name==='sqrt') return `\\sqrt{${etex(a)}}`; if(e.name==='abs') return `\\left|${etex(a)}\\right|`;
+     const nm=FNTEX[e.name]; return isAtomArg(a)?`${nm} ${etex(a)}`:`${nm}\\left(${etex(a)}\\right)`; } }
+  return '?'; }
+function simpson(f,a,b,n){ n=n||400; if(a===b) return 0; const h=(b-a)/n; let s=f(a)+f(b); for(let i=1;i<n;i++) s+=(i%2?4:2)*f(a+i*h); const r=s*h/3; return isFinite(r)?r:NaN; }
+function parseNum(s,name){ s=norm(String(s)); const m=s.match(/^([+-]?\d*\.?\d+)\/([+-]?\d*\.?\d+)$/); let v= m? parseFloat(m[1])/parseFloat(m[2]) : (/^[+-]?\d*\.?\d+$/.test(s)?parseFloat(s):NaN); if(!isFinite(v)) throw new Error('Не вдається прочитати '+name+': «'+s+'».'); return v; }
+function fmtv(v){ return isFinite(v)?(+v.toFixed(5)).toString():'—'; }
+
+/* =================== LAB: substitution =================== */
+const OUTERS={
+ pow:{f:(g,al)=>E.pow(g,E.N(al)),F:(g,al)=>E.div(E.pow(g,E.N(al+1)),E.N(al+1)),ft:al=>`u^{${texNum(al)}}`,Ft:al=>`\\frac{u^{${texNum(al+1)}}}{${texNum(al+1)}}`,num:(u,al)=>ev(E.pow(E.X,E.N(al)),u)},
+ inv:{f:g=>E.div(E.N(1),g),F:g=>E.f('ln',E.f('abs',g)),ft:()=>'\\frac{1}{u}',Ft:()=>'\\ln|u|',num:u=>1/u},
+ exp:{f:g=>E.f('exp',g),F:g=>E.f('exp',g),ft:()=>'e^{u}',Ft:()=>'e^{u}',num:u=>Math.exp(u)},
+ sin:{f:g=>E.f('sin',g),F:g=>E.neg(E.f('cos',g)),ft:()=>'\\sin u',Ft:()=>'-\\cos u',num:u=>Math.sin(u)},
+ cos:{f:g=>E.f('cos',g),F:g=>E.f('sin',g),ft:()=>'\\cos u',Ft:()=>'\\sin u',num:u=>Math.cos(u)},
+ sec2:{f:g=>E.div(E.N(1),E.pow(E.f('cos',g),E.N(2))),F:g=>E.f('tg',g),ft:()=>'\\frac{1}{\\cos^2 u}',Ft:()=>'\\tg u',num:u=>1/Math.cos(u)**2},
+ atan:{f:g=>E.div(E.N(1),E.add(E.N(1),E.pow(g,E.N(2)))),F:g=>E.f('arctg',g),ft:()=>'\\frac{1}{1+u^2}',Ft:()=>'\\arctg u',num:u=>1/(1+u*u)},
+ asin:{f:g=>E.div(E.N(1),E.f('sqrt',E.sub(E.N(1),E.pow(g,E.N(2))))),F:g=>E.f('arcsin',g),ft:()=>'\\frac{1}{\\sqrt{1-u^2}}',Ft:()=>'\\arcsin u',num:u=>1/Math.sqrt(1-u*u)}};
+const SUB_PRESETS=[['∫2x·√(x²+1) dx','pow','1/2','1','x^2+1',0,1.5],['∫x·e^{x²} dx','exp','','1/2','x^2',-1,1.2],['∫sin x/(1+cos²x) dx','atan','','-1','cos x',0,2.5],
+  ['∫tg x dx','inv','','-1','cos x',-1,1.2],['∫ln x/x dx','pow','1','1','ln x',0.5,3],['∫e^x/(1+e^{2x}) dx','atan','','1','e^x',-2,1.5],['∫cos(3x+1) dx','cos','','1/3','3x+1',-1,1],['∫x/√(1−x⁴) dx','asin','','1/2','x^2',0,0.9]];
+makePresets('sPresets',SUB_PRESETS,pr=>{ $('sOuter').value=pr[1]; if(pr[2]) $('sAl').value=pr[2]; $('sK').value=pr[3]; $('sG').value=pr[4]; $('sA').value=pr[5]; $('sB').value=pr[6]; runSub(); });
+let SUB=null; const LAB={sub:{t:1,play:false},parts:{t:1,play:false}};
+function runSub(){ const err=$('sErr'); err.classList.remove('show'); const key=$('sOuter').value; $('sAlBox').style.display=key==='pow'?'':'none';
+  let g,al=0,k; try{ g=parseExpr($('sG').value); if(!E.hasX(g)) throw new Error('Функція g(x) має залежати від x.'); k=parseNum($('sK').value,'k');
+    if(key==='pow'){ al=parseNum($('sAl').value,'α'); if(Math.abs(al+1)<1e-12) throw new Error('При α = −1 оберіть функцію 1/u (первісна — логарифм).'); } }
+  catch(e){ err.textContent='⚠ '+e.message; err.classList.add('show'); return; }
+  const O=OUTERS[key], dg=D(g); const integrand=E.mul(E.N(k),E.mul(O.f(g,al),dg)); const answer=E.mul(E.N(k),O.F(g,al));
+  const kt = Math.abs(k-1)<1e-12?'':(Math.abs(k+1)<1e-12?'-':texNum(k));
+  const st=[];
+  st.push(['Інтеграл', tex(R`\int ${etex(integrand)}\,dx`,true)]);
+  st.push(['Вводимо нову змінну', tex(R`u=${etex(g)},\qquad du=${par(dg,prec(dg)<3)}\,dx`,true)]);
+  st.push(['Отримуємо табличний інтеграл', tex(R`${kt}\int ${O.ft(al)}\,du=${kt}${kt&&kt!=='-'?'\\cdot':''}${kt?'\\left('+O.Ft(al)+'\\right)':O.Ft(al)}+C`,true)]);
+  const dA=D(answer); let me=0, cnt=0; for(let i=0;i<80;i++){ const x=-3.9+i*0.0975; const v1=ev(integrand,x), v2=ev(dA,x); if(isFinite(v1)&&isFinite(v2)&&Math.abs(v1)<1e5){ me=Math.max(me,Math.abs(v1-v2)/Math.max(1,Math.abs(v1))); cnt++; } }
+  st.push(['Повертаємося до змінної x', tex(R`\int ${etex(integrand)}\,dx=${etex(answer)}+C`,true)+`<div class="hint">Перевірка диференціюванням: \\(\\Bigl(${etex(answer)}\\Bigr)'\\) збігається з підінтегральною функцією ${cnt?'<span class="ok">✓</span>':'(немає точок області визначення на [−4, 4])'}${cnt&&me>1e-6?' — відхилення '+me.toExponential(2):''}.</div>`]);
+  $('sSteps').innerHTML=st.map(s=>`<div class="step"><h4>${s[0]}</h4><div class="mathbox">${s[1]}</div></div>`).join(''); renderMath($('sSteps'));
+  SUB={fx:x=>ev(integrand,x), g:x=>ev(g,x), fu:u=>k*O.num(u,al)}; LAB.sub.t=1; drawSub(); }
+function drawSub(){ if(!SUB) return; let a=+$('sA').value, b=+$('sB').value; $('sAv').textContent=a.toFixed(2); $('sBv').textContent=b.toFixed(2);
+  const t=LAB.sub.t, xt=a+(b-a)*easeIO(Math.min(1,t)); const ga=SUB.g(a), gx=SUB.g(xt), gb=SUB.g(b);
+  const yr=autoY([SUB.fx],-4,4);
+  drawPlot($('sX'),{x0:-4,x1:4,y0:yr[0],y1:yr[1],fill:{f:SUB.fx,a,b:xt,color:'rgba(31,82,96,.25)'},fns:[{f:SUB.fx,color:'#1F5260',w:2.6}],extra:(ctx,X,Y)=>{
+    [[a,'a'],[b,'b']].forEach(([v,l])=>{ ctx.strokeStyle='#D5B66B'; ctx.lineWidth=1.5; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(X(v),0); ctx.lineTo(X(v),2000); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle='#8a6d27'; ctx.font='bold 13px Manrope'; ctx.fillText(l,X(v)+4,26); });
+    ctx.fillStyle='#D5B66B'; ctx.shadowColor='#D5B66B'; ctx.shadowBlur=12; ctx.beginPath(); ctx.arc(X(xt),Y(0),5,0,7); ctx.fill(); ctx.shadowBlur=0; }});
+  let us=[]; for(let i=0;i<=200;i++){ const v=SUB.g(a+(b-a)*i/200); if(isFinite(v)) us.push(v); } if(!us.length) us=[-1,1];
+  let u0=Math.max(-20,Math.min(...us)), u1=Math.min(20,Math.max(...us)); const w0=Math.max(1,u1-u0); u0-=w0*.35; u1+=w0*.35;
+  const yu=autoY([SUB.fu],u0,u1);
+  drawPlot($('sU'),{x0:u0,x1:u1,y0:yu[0],y1:yu[1],fill:isFinite(ga)&&isFinite(gx)?{f:SUB.fu,a:Math.min(ga,gx),b:Math.max(ga,gx),color:'rgba(213,182,107,.35)'}:null,fns:[{f:SUB.fu,color:'#9c7c2c',w:2.6}],extra:(ctx,X,Y)=>{
+    [[ga,'g(a)'],[gb,'g(b)']].forEach(([v,l])=>{ if(!isFinite(v)) return; ctx.strokeStyle='#1F5260'; ctx.lineWidth=1.5; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(X(v),0); ctx.lineTo(X(v),2000); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle='#1F5260'; ctx.font='bold 13px Manrope'; ctx.fillText(l,X(v)+4,26); });
+    if(isFinite(gx)){ ctx.fillStyle='#1F5260'; ctx.shadowColor='#1F5260'; ctx.shadowBlur=12; ctx.beginPath(); ctx.arc(X(gx),Y(0),5,0,7); ctx.fill(); ctx.shadowBlur=0; } }});
+  const Ax=simpson(SUB.fx,a,xt), Au=(isFinite(ga)&&isFinite(gx))?simpson(SUB.fu,ga,gx):NaN;
+  $('sAreas').innerHTML = (isFinite(Ax)&&isFinite(Au)) ? tex(R`\int_{${a.toFixed(2)}}^{${xt.toFixed(2)}} k f(g(x))\,g'(x)\,dx=${fmtv(Ax)}\qquad\Longleftrightarrow\qquad\int_{g(${a.toFixed(2)})}^{g(${xt.toFixed(2)})} k f(u)\,du=${fmtv(Au)}`,true)+`<div class="hint">Площі збігаються: заміна змінної змінює форму кривої та довжину відрізка, але не площу.</div>`
+    : '<div class="hint">На обраному відрізку функція виходить за область визначення — змініть a і b.</div>'; }
+$('sPlay').onclick=()=>{ LAB.sub.t=0; LAB.sub.play=true; };
+['sA','sB'].forEach(id=>$(id).addEventListener('input',()=>{ LAB.sub.t=1; LAB.sub.play=false; drawSub(); }));
+let sT; $('sOuter').onchange=runSub; ['sG','sAl','sK'].forEach(id=>{ $(id).addEventListener('keydown',e=>{ if(e.key==='Enter') runSub(); }); $(id).addEventListener('input',()=>{ clearTimeout(sT); sT=setTimeout(runSub,600); }); });
+
+/* =================== LAB: parts =================== */
+const PR_PRESETS=[['x·eˣ','x','e^x',0,1.6],['x·sin x','x','-cos x',0,2.5],['ln x','ln x','x',0.3,3],['x·ln x','ln x','x^2/2',0.3,2.5],['arctg x','arctg x','x',0,2.5],['x²·eˣ (двічі)','x^2','e^x',-1,1.5],['eˣ·sin x (цикл)','sin x','e^x',0,2.5],['✗ невдалий вибір для x·eˣ','e^x','x^2/2',0,1.6]];
+makePresets('prPresets',PR_PRESETS,pr=>{ $('uIn').value=pr[1]; $('vIn').value=pr[2]; $('prA').value=pr[3]; $('prB').value=pr[4]; runParts(); });
+let PRT=null;
+function runParts(){ const err=$('prErr'); err.classList.remove('show'); let u,v;
+  try{ u=parseExpr($('uIn').value); v=parseExpr($('vIn').value); if(!E.hasX(v)) throw new Error('v(x) має залежати від x, інакше dv = 0.'); }
+  catch(e){ err.textContent='⚠ '+e.message; err.classList.add('show'); return; }
+  const du=D(u), dv=D(v), integrand=E.mul(u,dv), rest=E.mul(v,du), uv=E.mul(u,v);
+  const st=[];
+  st.push(['Інтеграл', tex(R`\int ${etex(integrand)}\,dx`,true)]);
+  st.push(['Розподіляємо ролі', tex(R`u=${etex(u)},\quad du=${par(du,prec(du)<3)}\,dx;\qquad dv=${par(dv,prec(dv)<3)}\,dx,\quad v=${etex(v)}`,true)]);
+  st.push(['Застосовуємо формулу', tex(R`\int ${etex(integrand)}\,dx=${etex(uv)}-\int ${etex(rest)}\,dx`,true)]);
+  const s0=E.size(integrand), s1=E.size(rest); let verdict;
+  const same = etex(rest)===etex(integrand);
+  if(E.isN(du,0)) verdict='<div class="callout rose">u — стала, тому формула нічого не дає. Оберіть за u функцію, що залежить від x.</div>';
+  else if(!E.hasX(rest)) verdict='<div class="callout teal">✓ Новий інтеграл — від сталої, задача розв\'язана за один крок.</div>';
+  else if(s1<s0) verdict='<div class="callout teal">✓ Новий інтеграл простіший за початковий — вибір u вдалий. Якщо він ще не табличний, застосуйте метод повторно.</div>';
+  else if(/sin|cos/.test(etex(integrand))&&/e\^/.test(etex(integrand))) verdict='<div class="callout">↻ Новий інтеграл того самого типу. Для \\(e^{x}\\sin x\\) застосуйте метод ще раз з тим самим вибором — отримаєте рівняння відносно шуканого інтеграла («циклічне» інтегрування).</div>';
+  else verdict='<div class="callout rose">⚠ Новий інтеграл не простіший'+(same?'':' (а то й складніший)')+'. Спробуйте поміняти ролі: за u беріть множник, що стоїть раніше у списку ЛОАТЕ.</div>';
+  st.push(['Аналіз вибору', verdict]);
+  $('prSteps').innerHTML=st.map(s=>`<div class="step"><h4>${s[0]}</h4><div class="mathbox">${s[1]}</div></div>`).join(''); renderMath($('prSteps'));
+  PRT={u:x=>ev(u,x),v:x=>ev(v,x),uvp:x=>ev(integrand,x),vup:x=>ev(rest,x)}; LAB.parts.t=1; drawParts(); }
+function drawParts(){ if(!PRT) return; const a=+$('prA').value, b=+$('prB').value; $('prAv').textContent=a.toFixed(2); $('prBv').textContent=b.toFixed(2);
+  const xt=a+(b-a)*easeIO(Math.min(1,LAB.parts.t)); const N=240, pts=[];
+  for(let i=0;i<=N;i++){ const x=a+(xt-a)*i/N; const U=PRT.u(x), V=PRT.v(x); if(isFinite(U)&&isFinite(V)) pts.push([U,V]); }
+  const all=[]; for(let i=0;i<=N;i++){ const x=a+(b-a)*i/N; const U=PRT.u(x), V=PRT.v(x); if(isFinite(U)&&isFinite(V)) all.push([U,V]); }
+  if(all.length<2){ $('prNums').innerHTML='<div class="hint">На цьому відрізку функції не визначені — змініть a і b.</div>'; return; }
+  let ux=[0,...all.map(p=>p[0])], vy=[0,...all.map(p=>p[1])]; let u0=Math.min(...ux),u1=Math.max(...ux),v0=Math.min(...vy),v1=Math.max(...vy);
+  const pu=(u1-u0||1)*.12, pv=(v1-v0||1)*.12; u0-=pu;u1+=pu;v0-=pv;v1+=pv;
+  drawPlot($('prCanvas'),{x0:u0,x1:u1,y0:v0,y1:v1,extra:(ctx,X,Y)=>{
+    for(let i=0;i+1<pts.length;i++){ const [p,q]=[pts[i],pts[i+1]];
+      ctx.fillStyle='rgba(31,82,96,.32)'; ctx.beginPath(); ctx.moveTo(X(p[0]),Y(0)); ctx.lineTo(X(p[0]),Y(p[1])); ctx.lineTo(X(q[0]),Y(q[1])); ctx.lineTo(X(q[0]),Y(0)); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='rgba(213,182,107,.42)'; ctx.beginPath(); ctx.moveTo(X(0),Y(p[1])); ctx.lineTo(X(p[0]),Y(p[1])); ctx.lineTo(X(q[0]),Y(q[1])); ctx.lineTo(X(0),Y(q[1])); ctx.closePath(); ctx.fill(); }
+    ctx.strokeStyle='rgba(16,28,43,.25)'; ctx.lineWidth=1.5; ctx.beginPath(); all.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]))); ctx.stroke();
+    ctx.strokeStyle='#101C2B'; ctx.lineWidth=3; ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]))); ctx.stroke();
+    const s=all[0], e=pts[pts.length-1]||s; ctx.setLineDash([4,4]); ctx.strokeStyle='rgba(16,28,43,.55)'; ctx.lineWidth=1;
+    [s,e].forEach(p=>{ ctx.beginPath(); ctx.moveTo(X(0),Y(p[1])); ctx.lineTo(X(p[0]),Y(p[1])); ctx.lineTo(X(p[0]),Y(0)); ctx.stroke(); }); ctx.setLineDash([]);
+    ctx.font='bold 12px Manrope'; ctx.fillStyle='#101C2B'; ctx.fillText('(u(a), v(a))',X(s[0])+6,Y(s[1])-8);
+    ctx.fillStyle='#D5B66B'; ctx.shadowColor='#D5B66B'; ctx.shadowBlur=14; ctx.beginPath(); ctx.arc(X(e[0]),Y(e[1]),6,0,7); ctx.fill(); ctx.shadowBlur=0;
+    ctx.fillStyle='#5f6c78'; ctx.font='12px Manrope'; ctx.fillText('u →',X(u1)-30,Y(0)-6); ctx.fillText('v ↑',X(0)+6,Y(v1)+14); }});
+  const I1=simpson(PRT.uvp,a,xt), I2=simpson(PRT.vup,a,xt), bnd=PRT.u(xt)*PRT.v(xt)-PRT.u(a)*PRT.v(a);
+  $('prNums').innerHTML = [I1,I2,bnd].every(isFinite) ? tex(R`\underbrace{\int_{${a.toFixed(2)}}^{${xt.toFixed(2)}}u\,dv}_{${fmtv(I1)}}+\underbrace{\int_{${a.toFixed(2)}}^{${xt.toFixed(2)}}v\,du}_{${fmtv(I2)}}=\underbrace{u v\Big|_{${a.toFixed(2)}}^{${xt.toFixed(2)}}}_{${fmtv(bnd)}}`,true)+'<div class="hint">Сума двох площ (зі знаком) дорівнює різниці площ прямокутників \\(u_2v_2-u_1v_1\\). Саме це і є формула інтегрування частинами.</div>' : '<div class="hint">На цьому відрізку інтеграли не визначені — змініть a і b.</div>';
+  renderMath($('prNums')); }
+$('prPlay').onclick=()=>{ LAB.parts.t=0; LAB.parts.play=true; };
+['prA','prB'].forEach(id=>$(id).addEventListener('input',()=>{ LAB.parts.t=1; LAB.parts.play=false; drawParts(); }));
+let prT; ['uIn','vIn'].forEach(id=>{ $(id).addEventListener('keydown',e=>{ if(e.key==='Enter') runParts(); }); $(id).addEventListener('input',()=>{ clearTimeout(prT); prT=setTimeout(runParts,600); }); });
+function labLoop(){ const act=document.querySelector('.panel.active'); const id=act&&act.id;
+  ['sub','parts'].forEach(k=>{ const L=LAB[k]; if(L.play&&id===k){ L.t+=1/150; if(L.t>=1){ L.t=1; L.play=false; } k==='sub'?drawSub():drawParts(); } });
+  requestAnimationFrame(labLoop); }
+
+/* =================== LAB 2: partial fractions =================== */
+const PF_PRESETS=[
+  ['Різні дійсні корені','2x^2+3x-1','(x-1)(x+2)(x-3)'],
+  ['Кратні дійсні','x^2+1','(x-1)^3(x+3)'],
+  ['Прості комплексні','1','x^3+1'],
+  ['Кратні комплексні','x^3+2x','(x^2+2x+5)^2'],
+  ['Змішаний','3x^2-x+4','(x-2)^2(x^2+1)'],
+  ['Неправильний дріб','x^4+2','x^2-4']];
+function makePresets(box,list,cb){ const el=$(box); el.innerHTML=''; list.forEach(pr=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=pr[0]; b.onclick=()=>cb(pr); el.appendChild(b); }); }
+makePresets('pfPresets',PF_PRESETS,pr=>{ $('pfP').value=pr[1]; $('pfQ').value=pr[2]; runPF(); });
+let PF=null;
+function caseBadges(F){ const b=[]; if(F.lin.some(l=>l.k===1)) b.push('<span class="tag">прості дійсні корені</span>'); if(F.lin.some(l=>l.k>1)) b.push('<span class="tag gold">кратні дійсні корені</span>');
+  if(F.quad.some(q=>q.m===1)) b.push('<span class="tag rose">прості комплексні корені</span>'); if(F.quad.some(q=>q.m>1)) b.push('<span class="tag sky">кратні комплексні корені</span>'); return b.join(' '); }
+function runPF(){
+  const err=$('pfErr'); err.classList.remove('show');
+  let P,F,res; try{ P=parsePoly($('pfP').value); F=parseFactored($('pfQ').value); res=partialFractions(P,F); }
+  catch(e){ err.textContent='⚠ '+e.message; err.classList.add('show'); return; }
+  if(pdeg(P)<0){ err.textContent='⚠ Числівник дорівнює нулю — інтеграл є сталою.'; err.classList.add('show'); return; }
+  // structure
+  const L=letters(res.n); let li=0; const tmplItems=[]; let sHTML='<div class="factor-row">';
+  F.lin.forEach((l,fi)=>{ const col=COLORS[fi%COLORS.length]; const parts=[]; for(let j=1;j<=l.k;j++){ parts.push(R`\frac{${L[li]}}{${powTex(linTex(l.a),j)}}`); li++; }
+    tmplItems.push(`\\textcolor{${col}}{${parts.join('+')}}`);
+    sHTML+=`<div class="factor" style="border-left-color:${col}"><small>${l.k>1?'кратний ×'+l.k:'простий'} дійсний</small>${tex(powTex(linTex(l.a),l.k))} <span style="color:var(--muted)">→</span> ${tex(parts.join('+'))}</div>`; });
+  F.quad.forEach((q,qi)=>{ const fi=F.lin.length+qi, col=COLORS[fi%COLORS.length]; const parts=[]; for(let j=1;j<=q.m;j++){ parts.push(R`\frac{${L[li]}x+${L[li+1]}}{${powTex(quadTex(q.p,q.q),j)}}`); li+=2; }
+    tmplItems.push(`\\textcolor{${col}}{${parts.join('+')}}`);
+    sHTML+=`<div class="factor" style="border-left-color:${col}"><small>${q.m>1?'кратний ×'+q.m:'простий'} квадратичний, D&lt;0</small>${tex(powTex(quadTex(q.p,q.q),q.m))} <span style="color:var(--muted)">→</span> ${tex(parts.join('+'))}</div>`; });
+  sHTML+='</div>'; $('pfStruct').innerHTML=sHTML;
+  $('pfCase').innerHTML='Тип задачі: '+caseBadges(F)+`<div class="hint">Невідомих коефіцієнтів: <b>${res.n}</b> = deg Q.</div>`;
+  // steps
+  const Wnz=pdeg(res.W)>=0; const fTex=R`\frac{${polyTex(P)}}{${factoredTex(F)}}`; const st=[];
+  st.push(['Інтеграл', tex(R`\int ${fTex}\,dx`,true)]);
+  if(Wnz){ st.push(['Виділяємо цілу частину (дріб неправильний)', '<p>Оскільки deg P ≥ deg Q, ділимо многочлени з остачею:</p>'+tex(R`${fTex}=${polyTex(res.W)}+\frac{${polyTex(res.Rm)}}{${polyTex(res.Qm)}}`,true)]); }
+  st.push(['Розкладаємо знаменник на незвідні множники', tex(R`Q(x)=${polyTex(pscale(res.Qm,F.C))}=${factoredTex(F)}`,true)+'<div>'+caseBadges(F)+'</div>']);
+  st.push(['Записуємо шаблон розкладу з невизначеними коефіцієнтами', tex(R`\frac{R(x)}{Q(x)}=${tmplItems.join('+')}`,true)]);
+  let vals=[]; li=0; res.terms.forEach(t=>{ if(t.type==='L'){ vals.push(`${L[li]}=${texNum(t.A)}`); li++; } else { vals.push(`${L[li]}=${texNum(t.M)}`,`${L[li+1]}=${texNum(t.N)}`); li+=2; } });
+  st.push(['Знаходимо коефіцієнти', `<p>Зводимо праву частину до спільного знаменника і прирівнюємо коефіцієнти при \\(x^0,x^1,\\dots,x^{${res.n-1}}\\). Отримуємо систему ${res.n} лінійних рівнянь з ${res.n} невідомими, звідки</p>`+tex(vals.join(',\\quad '),true)]);
+  const decomp=[]; if(Wnz) decomp.push(...polyItems(res.W));
+  res.terms.forEach(t=>{ const it=termTex(t); if(it) decomp.push({neg:it.neg,tex:`\\textcolor{${COLORS[t.fi%COLORS.length]}}{${it.tex}}`}); });
+  st.push(['Розклад на прості дроби', tex(R`${fTex}=${joinItems(decomp)}`,true)]);
+  const anti=[]; if(Wnz) anti.push(...polyItems(pint(res.W)));
+  res.terms.forEach(t=>termAnti(t).forEach(it=>anti.push(it)));
+  // check
+  const f=x=>peval(P,x)/peval(pscale(res.Qm,F.C),x), comps=res.terms.map(termFn), Wf=x=>peval(res.W,x);
+  let me=0; for(let i=0;i<60;i++){ const x=-7.3+i*0.247; const v=f(x); if(Math.abs(v)<1e4){ let s=Wf(x); comps.forEach(c=>s+=c(x)); me=Math.max(me,Math.abs(s-v)); } }
+  st.push(['Інтегруємо кожен доданок', tex(R`\int ${fTex}\,dx = ${joinItems(anti)}+C`,true)+`<div class="hint">Перевірка: максимальне відхилення суми простих дробів від f(x) на контрольних точках — <span class="ok">${me<1e-6?'< 10⁻⁶ ✓':me.toExponential(2)}</span>.</div>`]);
+  $('pfSteps').innerHTML=st.map(s=>`<div class="step"><h4>${s[0]}</h4><div class="mathbox">${s[1]}</div></div>`).join(''); renderMath($('pfSteps'));
+  PF={P,F,res,f,comps,Wf,anti:res.terms.map(termAntiFn)};
+  drawPF();
+}
+function rangeFromF(F){ const r=F.lin.map(l=>l.a).concat(F.quad.map(q=>-q.p/2)); if(!r.length) return [-6,6]; let lo=Math.min(...r), hi=Math.max(...r); const c=(lo+hi)/2, half=Math.max(4,(hi-lo)/2+3); return [c-half,c+half]; }
+function drawPF(){ if(!PF) return; const {F,res,f,comps,Wf}=PF; const [x0,x1]=rangeFromF(F);
+  const showC=$('pfShowC').checked, showF=$('pfShowF').checked; const fns=[]; const leg=[];
+  const yr=autoY([f],x0,x1);
+  if(showC){ if(pdeg(res.W)>=0){ fns.push({f:Wf,color:'#9aa3ab',w:1.6,dash:[4,4]}); leg.push(['#9aa3ab','ціла частина W(x)']); }
+    res.terms.forEach((t,i)=>{ const col=COLORS[t.fi%COLORS.length]; fns.push({f:comps[i],color:col,w:1.5+0.5*t.j,dash:t.j===1?[7,4]:t.j===2?[2,4]:[12,4,2,4],alpha:.9}); const it=termTex(t); if(it) leg.push([col,tex((it.neg?'-':'')+it.tex)]); }); }
+  if(showF){ const Ff=x=>{ let s=peval(pint(res.W),x); PF.anti.forEach(a=>s+=a(x)); return s; }; fns.push({f:Ff,color:'#D5B66B',w:2.4}); leg.push(['#D5B66B','первісна F(x) (C = 0)']); }
+  fns.push({f,color:'#101C2B',w:3}); leg.unshift(['#101C2B',tex('f(x)=P(x)/Q(x)')]);
+  drawPlot($('pfCanvas'),{x0,x1,y0:yr[0],y1:yr[1],fns,poles:F.lin.map(l=>l.a)});
+  $('pfLegend').innerHTML=leg.map(l=>`<span><i style="background:${l[0]}"></i>${l[1]}</span>`).join('')+'<span><i style="background:#B5838D;height:2px"></i>вертикальні асимптоти (дійсні корені Q)</span>'; }
+$('pfGo').onclick=runPF; $('pfShowC').onchange=drawPF; $('pfShowF').onchange=drawPF;
+let pfT; ['pfP','pfQ'].forEach(id=>{ $(id).addEventListener('keydown',e=>{ if(e.key==='Enter') runPF(); }); $(id).addEventListener('input',()=>{ clearTimeout(pfT); pfT=setTimeout(runPF,700); }); });
+
+/* =================== LAB 3: Ostrogradsky =================== */
+const OG_PRESETS=[['1/(x²(x+1)²)','1','x^2(x+1)^2'],['1/(x²+1)²','1','(x^2+1)^2'],['(x+2)/((x−1)²(x²+1)²)','x+2','(x-1)^2(x^2+1)^2'],['1/(x³+1)²','1','(x^3+1)^2'],['(x²+3)/(x−2)⁴','x^2+3','(x-2)^4'],['без кратних коренів','x','(x-1)(x+2)']];
+makePresets('ogPresets',OG_PRESETS,pr=>{ $('ogP').value=pr[1]; $('ogQ').value=pr[2]; runOG(); });
+let OG=null;
+function runOG(){ const err=$('ogErr'); err.classList.remove('show');
+  let P,F; try{ P=parsePoly($('ogP').value); F=parseFactored($('ogQ').value); }catch(e){ err.textContent='⚠ '+e.message; err.classList.add('show'); return; }
+  const Qm=monicOf(F), Pm=pscale(P,1/F.C); let W=[0], Rm=Pm; if(pdeg(Pm)>=pdeg(Qm)){ const d=pdivmod(Pm,Qm); W=d.q; Rm=d.r; }
+  const F1={C:1,lin:F.lin.filter(l=>l.k>1).map(l=>({a:l.a,k:l.k-1})),quad:F.quad.filter(q=>q.m>1).map(q=>({p:q.p,q:q.q,m:q.m-1}))};
+  const F2={C:1,lin:F.lin.map(l=>({a:l.a,k:1})),quad:F.quad.map(q=>({p:q.p,q:q.q,m:1}))};
+  const Q1=monicOf(F1), Q2=monicOf(F2), d1=Q1.length-1, d2=Q2.length-1;
+  // blocks
+  let bh=''; F.lin.forEach((l,i)=>{ bh+=`<div class="factor" style="border-left-color:${COLORS[i%8]}"><small>${tex(linTex(l.a))}, кратність ${l.k}</small><div class="blocks">${'<i style="background:#D5B66B"></i>'.repeat(l.k-1)}<i style="background:#1F5260"></i></div></div>`; });
+  F.quad.forEach((q,i)=>{ bh+=`<div class="factor" style="border-left-color:${COLORS[(F.lin.length+i)%8]}"><small>${tex(quadTex(q.p,q.q))}, кратність ${q.m}</small><div class="blocks">${'<i style="background:#D5B66B"></i>'.repeat(q.m-1)}<i style="background:#1F5260"></i></div></div>`; });
+  $('ogBlocks').innerHTML='<div class="factor-row">'+bh+'</div>'+tex(R`Q_1=${factoredTex(F1,false)},\qquad Q_2=${factoredTex(F2,false)}`,true);
+  const st=[]; const fTex=R`\frac{${polyTex(P)}}{${factoredTex(F)}}`;
+  st.push(['Інтеграл', tex(R`\int ${fTex}\,dx`,true)+(pdeg(W)>=0?`<p>Дріб неправильний: спершу виділяємо цілу частину \\(${polyTex(W)}\\), її первісна \\(${polyTex(pint(W))}\\). Далі працюємо з правильним дробом.</p>`:'')]);
+  if(d1===0){ st.push(['Кратних коренів немає', `<p>Тут \\(Q_1=\\text{НСД}(Q,Q')=1\\), тому раціональна частина відсутня і метод Остроградського збігається зі звичайним розкладом на прості дроби. Скористайтеся лабораторією 2 або оберіть приклад з кратними коренями.</p>`]);
+    $('ogSteps').innerHTML=st.map(s=>`<div class="step"><h4>${s[0]}</h4><div class="mathbox">${s[1]}</div></div>`).join(''); renderMath($('ogSteps')); OG=null; drawOGEmpty(F,P); return; }
+  st.push(['Знаходимо Q₁ = НСД(Q, Q′) і Q₂ = Q / Q₁', tex(R`Q'(x)=${polyTex(pder(Qm))}`,true)+tex(R`Q_1=\text{НСД}(Q,Q')=${polyTex(Q1)},\qquad Q_2=\frac{Q}{Q_1}=${polyTex(Q2)}`,true)+'<p class="hint">Алгоритм Евкліда дає той самий результат без знаходження коренів.</p>']);
+  const a=[],b=[]; for(let i=d1-1;i>=0;i--) a.push(i===0?'a_0':i===1?'a_1x':`a_{${i}}x^{${i}}`); for(let i=d2-1;i>=0;i--) b.push(i===0?'b_0':i===1?'b_1x':`b_{${i}}x^{${i}}`);
+  st.push(['Записуємо формулу з невизначеними коефіцієнтами', tex(R`\int ${fTex}\,dx=${pdeg(W)>=0?polyTex(pint(W))+'+':''}\frac{${a.join('+')}}{${polyTex(Q1)}}+\int\frac{${b.join('+')}}{${polyTex(Q2)}}\,dx`,true)+`<p>Невідомих: \\(${d1}+${d2}=${d1+d2}=\\deg Q\\).</p>`]);
+  const H=pdivmod(pmul(Q2,pder(Q1)),Q1).q; const cols=[];
+  for(let i=0;i<d1;i++) cols.push(psub(pmul(pder(mono(i)),Q2),pmul(mono(i),H)));
+  for(let i=0;i<d2;i++) cols.push(pmul(mono(i),Q1));
+  const n=d1+d2, A=[], rhs=[]; for(let r=0;r<n;r++){ A.push(cols.map(c=>c[r]||0)); rhs.push(Rm[r]||0); }
+  let x; try{ x=solve(A,rhs); }catch(e){ err.textContent='⚠ '+e.message; err.classList.add('show'); return; }
+  const P1=ptrim(x.slice(0,d1)), P2=ptrim(x.slice(d1));
+  const Rtex = polyTex(Rm.map(v=>v*1));
+  st.push(['Диференціюємо тотожність і порівнюємо коефіцієнти', tex(R`\frac{R}{Q}=\Bigl(\frac{P_1}{Q_1}\Bigr)'+\frac{P_2}{Q_2}\iff R=P_1'Q_2-P_1H+P_2Q_1,\quad H=\frac{Q_2Q_1'}{Q_1}=${polyTex(H)}`,true)+
+     `<p>Тут \\(R=${Rtex}\\) — числівник правильного дробу при зведеному знаменнику \\(Q\\). Розв'язок системи:</p>`+
+     tex([...Array.from({length:d1},(_,i)=>`a_{${i}}=${texNum(x[i])}`),...Array.from({length:d2},(_,i)=>`b_{${i}}=${texNum(x[d1+i])}`)].join(',\\ \\ '),true)]);
+  const r1=R`\frac{${polyTex(P1)}}{${factoredTex(F1,false)}}`;
+  st.push(['Раціональна частина первісної', tex(R`\frac{P_1}{Q_1}=${r1}`,true)]);
+  let rest='0', restItems=[]; if(pdeg(P2)>=0){ const pf2=partialFractions(P2,F2); pf2.terms.forEach(t=>termAnti(t).forEach(it=>restItems.push(it))); rest=joinItems(restItems);
+    const dec=joinItems(pf2.terms.map(termTex).filter(Boolean));
+    st.push(['Інтегруємо залишковий дріб (лише прості корені)', tex(R`\int\frac{${polyTex(P2)}}{${factoredTex(F2,false)}}\,dx=\int\Bigl(${dec}\Bigr)dx=${rest}`,true)]); }
+  const all=[]; if(pdeg(W)>=0) all.push(...polyItems(pint(W))); all.push({neg:false,tex:r1}); restItems.forEach(it=>all.push(it));
+  const f=x=>peval(P,x)/peval(pscale(Qm,F.C),x), Rq=x=>peval(P1,x)/peval(Q1,x);
+  const dR=x=>(peval(pder(P1),x)*peval(Q1,x)-peval(P1,x)*peval(pder(Q1),x))/Math.pow(peval(Q1,x),2), r2=x=>peval(P2,x)/peval(Q2,x);
+  let me=0; for(let i=0;i<60;i++){ const t=-7.31+i*.247, v=f(t); if(Math.abs(v)<1e4) me=Math.max(me,Math.abs(peval(W,t)+dR(t)+r2(t)-v)); }
+  st.push(['Відповідь', tex(R`\int ${fTex}\,dx=${joinItems(all)}+C`,true)+`<div class="hint">Перевірка \\(f=(P_1/Q_1)'+P_2/Q_2\\): відхилення <span class="ok">${me<1e-6?'< 10⁻⁶ ✓':me.toExponential(2)}</span>.</div>`]);
+  $('ogSteps').innerHTML=st.map(s=>`<div class="step"><h4>${s[0]}</h4><div class="mathbox">${s[1]}</div></div>`).join(''); renderMath($('ogSteps'));
+  OG={F,f,dR,r2,Rq,W}; drawOG(); }
+function drawOG(){ if(!OG) return; const [x0,x1]=rangeFromF(OG.F); const yr=autoY([OG.f,OG.dR,OG.r2],x0,x1);
+  drawPlot($('ogCanvas'),{x0,x1,y0:yr[0],y1:yr[1],poles:OG.F.lin.map(l=>l.a),fns:[{f:OG.Rq,color:'#B5838D',w:1.6,dash:[3,4]},{f:OG.dR,color:'#D5B66B',w:2.2,dash:[7,4]},{f:OG.r2,color:'#1F5260',w:2.2,dash:[7,4]},{f:OG.f,color:'#101C2B',w:3}]}); }
+function drawOGEmpty(F,P){ const Qm=monicOf(F); const f=x=>peval(P,x)/peval(pscale(Qm,F.C),x); const [x0,x1]=rangeFromF(F); const yr=autoY([f],x0,x1); drawPlot($('ogCanvas'),{x0,x1,y0:yr[0],y1:yr[1],poles:F.lin.map(l=>l.a),fns:[{f,color:'#101C2B',w:3}]}); }
+$('ogGo').onclick=runOG; let ogT; ['ogP','ogQ'].forEach(id=>{ $(id).addEventListener('keydown',e=>{ if(e.key==='Enter') runOG(); }); $(id).addEventListener('input',()=>{ clearTimeout(ogT); ogT=setTimeout(runOG,700); }); });
+
+/* =================== LAB 4: binomial =================== */
+class Fr{ constructor(n,d=1){ if(d===0) throw new Error('Знаменник дробу дорівнює нулю.'); if(d<0){n=-n;d=-d;} const g=gcd(n,d)||1; this.n=n/g; this.d=d/g; }
+  add(o){return new Fr(this.n*o.d+o.n*this.d,this.d*o.d);} sub(o){return new Fr(this.n*o.d-o.n*this.d,this.d*o.d);} mul(o){return new Fr(this.n*o.n,this.d*o.d);} div(o){ if(o.n===0) throw new Error('Ділення на нуль.'); return new Fr(this.n*o.d,this.d*o.n);} neg(){return new Fr(-this.n,this.d);}
+  isInt(){return this.d===1;} val(){return this.n/this.d;} tex(){ return this.d===1?String(this.n):(this.n<0?'-':'')+R`\frac{${Math.abs(this.n)}}{${this.d}}`; } }
+function parseFr(s,name){ s=norm(String(s)); if(!s) throw new Error('Введіть '+name+'.'); let m=s.match(/^([+-]?\d+)\/([+-]?\d+)$/); if(m) return new Fr(parseInt(m[1]),parseInt(m[2]));
+  m=s.match(/^([+-]?)(\d*)\.?(\d*)$/); if(m&&(m[2]||m[3])){ const dec=m[3]||''; const n=parseInt((m[2]||'0')+dec,10)*(m[1]==='-'?-1:1); return new Fr(n,Math.pow(10,dec.length)); }
+  throw new Error('Не вдається прочитати '+name+': «'+s+'». Пишіть, наприклад, 1/2, -3, 0.25.'); }
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const B_PRESETS=[['Випадок 1: p ∈ ℤ','1/2','1/3','-2','1','1'],['Випадок 2','3','2','1/2','1','1'],['Випадок 3','-2','2','-3/2','1','1'],['∛-корінь, випадок 2','1/3','2/3','1/2','1','1'],['√(1+x⁴): неелементарний','0','4','1/2','1','1'],['√(1−x²)/x⁴','-4','2','1/2','1','-1']];
+makePresets('bPresets',B_PRESETS,pr=>{ ['bm','bn','bp','ba','bb'].forEach((id,i)=>$(id).value=pr[i+1]); runB(); });
+function xpow(e){ if(e.n===0) return '1'; if(e.isInt()&&e.n===1) return 'x'; return `x^{${e.tex()}}`; }
+function tpow(k){ if(k===0) return ''; if(k===1) return 't'; return `t^{${k}}`; }
+function binInner(a,b,n){ return joinItems([{neg:a.n<0,tex:a.tex().replace(/^-/,'')},{neg:b.n<0,tex:(Math.abs(b.val())===1?'':b.tex().replace(/^-/,''))+xpow(n)}]); }
+function powOf(base,e){ if(e.n===0) return ''; if(e.isInt()&&e.n===1) return `\\left(${base}\\right)`; return `\\left(${base}\\right)^{${e.tex()}}`; }
+let BIN=null;
+function runB(){ const err=$('bErr'); err.classList.remove('show');
+  let m,n,p,a,b; try{ m=parseFr($('bm').value,'m'); n=parseFr($('bn').value,'n'); p=parseFr($('bp').value,'p'); a=parseFr($('ba').value,'a'); b=parseFr($('bb').value,'b');
+    if(n.n===0) throw new Error('Показник n не може дорівнювати нулю.'); if(a.n===0||b.n===0) throw new Error('Коефіцієнти a і b мають бути ненульовими.'); }
+  catch(e){ err.textContent='⚠ '+e.message; err.classList.add('show'); return; }
+  const inner=binInner(a,b,n); const integrand=(m.n===0?'':xpow(m))+powOf(inner,p);
+  $('bIntegrand').innerHTML=tex(R`\int ${integrand}\,dx`,true)+tex(R`m=${m.tex()},\quad n=${n.tex()},\quad p=${p.tex()}`,false);
+  const k1=m.add(new Fr(1)).div(n), k2=k1.add(p);
+  const c=[p.isInt(),k1.isInt(),k2.isInt()];
+  const cards=[[R`p=${p.tex()}`,'Випадок 1: p ∈ ℤ'],[R`\frac{m+1}{n}=${k1.tex()}`,'Випадок 2: (m+1)/n ∈ ℤ'],[R`\frac{m+1}{n}+p=${k2.tex()}`,'Випадок 3: (m+1)/n + p ∈ ℤ']];
+  $('bConds').innerHTML=cards.map((cd,i)=>`<div class="cond ${c[i]?'yes':'no'}"><div class="st">${cd[1]}</div><div class="mathbox" style="text-align:center">${tex(cd[0],true)}</div><div class="st">${c[i]?'✓ ціле — умова виконується':'✗ не ціле'}</div></div>`).join('');
+  let html='';
+  if(c[0]){ const s=lcm(m.d,n.d);
+    if(s===1){ html+=`<p><b>Випадок 1</b> при цілих \\(m,n\\): заміна не потрібна. ${p.n>=0?'Підінтегральна функція — многочлен (після розкриття дужок) або степенева функція.':'Маємо раціональну функцію від \\(x\\) — застосовуємо розклад на прості дроби (лабораторії «Прості дроби» та «Метод Остроградського»).'}</p>`; }
+    else{ const E1=s*m.n/m.d+s-1, E2=s*n.n/n.d; const inT=joinItems([{neg:a.n<0,tex:a.tex().replace(/^-/,'')},{neg:b.n<0,tex:(Math.abs(b.val())===1?'':b.tex().replace(/^-/,''))+(E2===1?'t':`t^{${E2}}`)}]);
+      html+=`<p><b>Випадок 1.</b> Спільний знаменник дробів \\(m\\) і \\(n\\) дорівнює \\(s=${s}\\). Підстановка</p>`+tex(R`x=t^{${s}},\qquad dx=${s}t^{${s-1}}\,dt,\qquad t=\sqrt[${s}]{x}`,true)+
+        `<p>перетворює інтеграл на інтеграл від раціональної функції:</p>`+tex(R`\int ${integrand}\,dx=${s}\int ${tpow(E1)}${powOf(inT,p)}\,dt.`,true); } }
+  else if(c[1]){ const s=p.d; const e=k1.sub(new Fr(1)); const K=new Fr(s).div(n.mul(b)); const tE=s*(p.n/p.d+1)-1;
+    const num=joinItems([{neg:false,tex:`t^{${s}}`},{neg:a.n>0,tex:a.tex().replace(/^-/,'')}]); const base = Math.abs(b.val()-1)<1e-12?num:R`\frac{${num}}{${b.tex()}}`;
+    html+=`<p><b>Випадок 2.</b> Число \\(\\frac{m+1}{n}=${k1.tex()}\\) ціле, знаменник \\(p\\) дорівнює \\(s=${s}\\). Підстановка</p>`+tex(R`${inner}=t^{${s}},\qquad x=\Bigl(\frac{t^{${s}}${a.n>0?'-':'+'}${a.tex().replace(/^-/,'')}}{${b.tex()}}\Bigr)^{${new Fr(1).div(n).tex()}},\qquad t=\sqrt[${s}]{${inner}}`,true)+
+      `<p>після спрощення дає (усі показники цілі!):</p>`+tex(R`\int ${integrand}\,dx=${K.tex()}\int ${tpow(tE)}${e.n===0?'':powOf(base,e)}\,dt.`,true); }
+  else if(c[2]){ const s=p.d; const e=k2.add(new Fr(1)).neg(); const K=new Fr(-s).div(n.mul(a)); const tE=s*(p.n/p.d+1)-1;
+    const in3=joinItems([{neg:a.n<0,tex:(Math.abs(a.val())===1?'':a.tex().replace(/^-/,''))+xpow(n.neg())},{neg:b.n<0,tex:b.tex().replace(/^-/,'')}]);
+    const num=joinItems([{neg:false,tex:`t^{${s}}`},{neg:b.n>0,tex:b.tex().replace(/^-/,'')}]); const base=Math.abs(a.val()-1)<1e-12?num:R`\frac{${num}}{${a.tex()}}`;
+    html+=`<p><b>Випадок 3.</b> Число \\(\\frac{m+1}{n}+p=${k2.tex()}\\) ціле, знаменник \\(p\\) дорівнює \\(s=${s}\\). Виносимо \\(x^n\\) з дужки: \\(x^m(a+bx^n)^p=x^{m+np}(ax^{-n}+b)^p\\). Підстановка</p>`+
+      tex(R`${in3}=t^{${s}},\qquad t=\sqrt[${s}]{${in3}}`,true)+`<p>зводить задачу до раціонального інтеграла:</p>`+tex(R`\int ${integrand}\,dx=${K.tex()}\int ${tpow(tE)}${e.n===0?'':powOf(base,e)}\,dt.`,true); }
+  else{ html+=`<div class="callout rose"><b>Жодна з умов Чебишова не виконується.</b> За теоремою Чебишова цей інтеграл <i>не виражається</i> в елементарних функціях. Первісна існує (функція неперервна), але її можна знайти лише чисельно, через ряди або спеціальні функції. Графік нижче показує її чисельно.</div>`; }
+  if(c.some(Boolean)) html+=`<div class="callout teal">Далі отриманий раціональний інтеграл обчислюють розкладом на прості дроби або методом Остроградського, а потім повертаються до змінної \\(x\\).</div>`;
+  $('bResult').innerHTML=html; renderMath($('bResult'));
+  BIN={m,n,p,a,b}; drawMap(); drawBPlot(); }
+function drawMap(){ if(!BIN) return; const {m,n,p}=BIN; const nv=n.val(), mv=m.val(), pv=p.val();
+  drawPlot($('bMap'),{x0:-4,x1:4,y0:-3,y1:3,extra:(ctx,X,Y)=>{
+    const dense=Math.abs(nv)<0.6; ctx.lineWidth=dense?1:1.6;
+    ctx.strokeStyle='rgba(213,182,107,.9)'; for(let k=-3;k<=3;k++){ ctx.beginPath(); ctx.moveTo(X(-4),Y(k)); ctx.lineTo(X(4),Y(k)); ctx.stroke(); }
+    ctx.strokeStyle=dense?'rgba(31,82,96,.35)':'rgba(31,82,96,.75)'; for(let k=-40;k<=40;k++){ const mm=k*nv-1; if(mm<-4||mm>4) continue; ctx.beginPath(); ctx.moveTo(X(mm),Y(-3)); ctx.lineTo(X(mm),Y(3)); ctx.stroke(); }
+    ctx.strokeStyle=dense?'rgba(181,131,141,.35)':'rgba(181,131,141,.8)'; for(let k=-40;k<=40;k++){ ctx.beginPath(); ctx.moveTo(X(-4),Y(k-(-3)/nv)); ctx.lineTo(X(4),Y(k-5/nv)); ctx.stroke(); }
+    const ok=p.isInt()||m.add(new Fr(1)).div(n).isInt()||m.add(new Fr(1)).div(n).add(p).isInt();
+    ctx.shadowColor=ok?'#D5B66B':'#B5838D'; ctx.shadowBlur=16; ctx.fillStyle=ok?'#101C2B':'#fff'; ctx.strokeStyle=ok?'#D5B66B':'#B5838D'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(X(mv),Y(pv),8,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.shadowBlur=0;
+    ctx.fillStyle='#101C2B'; ctx.font='bold 12px Manrope'; ctx.textAlign='left'; ctx.fillText('(m, p)',X(mv)+12,Y(pv)-10);
+    ctx.fillStyle='#5f6c78'; ctx.font='12px Manrope'; ctx.fillText('m →',X(3.3),Y(0)-6); ctx.fillText('p ↑',X(0)+6,Y(2.75)); }}); }
+$('bMap').addEventListener('click',e=>{ const r=e.target.getBoundingClientRect(); const pad={l:44,r:12,t:12,b:26};
+  const mm=-4+(e.clientX-r.left-pad.l)/(r.width-pad.l-pad.r)*8, pp=3-(e.clientY-r.top-pad.t)/(r.height-pad.t-pad.b)*6;
+  const snap=v=>{ const f=Math.round(v*6); const g=gcd(f,6); return g===6?String(f/6):(f/g)+'/'+(6/g); };
+  $('bm').value=snap(Math.max(-4,Math.min(4,mm))); $('bp').value=snap(Math.max(-3,Math.min(3,pp))); runB(); });
+function drawBPlot(){ if(!BIN) return; const {m,n,p,a,b}=BIN; const mv=m.val(),nv=n.val(),pv=p.val(),av=a.val(),bv=b.val();
+  const f=x=>{ const u=av+bv*Math.pow(x,nv); if(u<0&&!p.isInt()) return NaN; if(u===0&&pv<0) return NaN; const v=Math.pow(x,mv)*(p.isInt()?Math.pow(u,pv):Math.pow(u,pv)); return v; };
+  const x0=0.02,x1=4, N=1600, xs=[],Fs=[]; let acc=null, prevx=null, prevy=null;
+  for(let i=0;i<=N;i++){ const x=x0+(x1-x0)*i/N, y=f(x); xs.push(x); if(!isFinite(y)){ acc=null; Fs.push(NaN); prevy=null; continue; } if(acc===null){ acc=0; } else if(prevy!==null){ acc+=(y+prevy)/2*(x-prevx); } Fs.push(acc); prevx=x; prevy=y; }
+  const Ff=x=>{ const i=Math.round((x-x0)/(x1-x0)*N); return Fs[Math.max(0,Math.min(N,i))]; };
+  const yr=autoY([f,Ff],x0,x1);
+  drawPlot($('bPlot'),{x0:0,x1:4,y0:yr[0],y1:yr[1],fill:{f,a:x0,b:x1,color:'rgba(31,82,96,.08)'},fns:[{f,color:'#1F5260',w:2.6,xmin:x0},{f:Ff,color:'#D5B66B',w:2.6,xmin:x0}]}); }
+let bT; ['bm','bn','bp','ba','bb'].forEach(id=>{ $(id).addEventListener('keydown',e=>{ if(e.key==='Enter') runB(); }); $(id).addEventListener('input',()=>{ clearTimeout(bT); bT=setTimeout(runB,600); }); });
+
+/* =================== ANIMATION =================== */
+const ANIM={mode:'build',playing:true,speed:1,k:0,lam:0,hold:0,last:0,visible:false,data:null,capK:-1,ax:0};
+const BUILD_PRESETS=[
+  ['(2x²+3) / ((x−1)²(x+2))','2x^2+3','(x-1)^2(x+2)'],
+  ['(x²+2x−1) / ((x+1)(x²+1))','x^2+2x-1','(x+1)(x^2+1)'],
+  ['(5x³+x) / ((x²+1)²)… та інші','5x^3+3x^2+x+2','(x^2+1)^2'],
+  ['(3x²−x+4) / ((x−2)²(x²+1))','3x^2-x+4','(x-2)^2(x^2+1)'],
+  ['x³ / (x²−1) — з цілою частиною','x^3','x^2-1'],
+  ['← поточний приклад з лабораторії «Прості дроби»',null,null]];
+const AREA_PRESETS=[
+  ['f(x) = 1/(1+x²) → arctg x',x=>1/(1+x*x),-6,6,R`f(x)=\frac{1}{1+x^2},\quad F(x)=\arctg x`],
+  ['f(x) = (x²−1)/(x²+1)² → −x/(x²+1)',x=>(x*x-1)/Math.pow(x*x+1,2),-5,5,R`f(x)=\frac{x^2-1}{(x^2+1)^2},\quad F(x)=-\frac{x}{x^2+1}`],
+  ['f(x) = 1/(x²+2x+5) → ½·arctg((x+1)/2)',x=>1/(x*x+2*x+5),-8,6,R`f(x)=\frac{1}{x^2+2x+5},\quad F(x)=\frac12\arctg\frac{x+1}{2}`],
+  ['f(x) = x/(x⁴+1) → ½·arctg x²',x=>x/(Math.pow(x,4)+1),-4,4,R`f(x)=\frac{x}{x^4+1},\quad F(x)=\frac12\arctg x^2`]];
+function fillAnimSel(){ const s=$('animSel'); s.innerHTML=''; (ANIM.mode==='build'?BUILD_PRESETS:AREA_PRESETS).forEach((p,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=p[0]; s.appendChild(o); }); }
+function animPrepare(){ const i=+$('animSel').value||0;
+  if(ANIM.mode==='build'){ let Ps=BUILD_PRESETS[i][1], Qs=BUILD_PRESETS[i][2]; if(Ps===null){ Ps=$('pfP').value; Qs=$('pfQ').value; }
+    try{ const P=parsePoly(Ps), F=parseFactored(Qs), res=partialFractions(P,F); const comps=[], texs=[], cols=[];
+      if(pdeg(res.W)>=0){ comps.push(x=>peval(res.W,x)); texs.push({neg:false,tex:polyTex(res.W)}); cols.push('#c8ccd0'); }
+      res.terms.forEach(t=>{ const it=termTex(t); if(!it) return; comps.push(termFn(t)); texs.push(it); cols.push(['#6FB3C2','#D5B66B','#D79AA6','#8FB8E0','#9BCB9F','#E8A87C','#B3A3E0'][t.fi%7]); });
+      const f=x=>peval(P,x)/peval(pscale(res.Qm,F.C),x); const [x0,x1]=rangeFromF(F); const yr=autoY([f],x0,x1);
+      ANIM.data={f,comps,texs,cols,x0,x1,y0:yr[0],y1:yr[1],poles:F.lin.map(l=>l.a),ftex:R`\frac{${polyTex(P)}}{${factoredTex(F)}}`}; }
+    catch(e){ ANIM.data=null; $('animCap').innerHTML='Помилка у прикладі: '+e.message; } }
+  else{ const p=AREA_PRESETS[i]; const f=p[1], x0=p[2], x1=p[3], N=1000, Fs=[0]; for(let k=1;k<=N;k++){ const xa=x0+(x1-x0)*(k-1)/N, xb=x0+(x1-x0)*k/N; Fs.push(Fs[k-1]+(f(xa)+4*f((xa+xb)/2)+f(xb))/6*(xb-xa)); }
+    ANIM.data={f,x0,x1,Fs,N,tex:p[4]}; }
+  ANIM.k=0; ANIM.lam=0; ANIM.hold=0; ANIM.capK=-1; ANIM.ax=0; }
+function animReset(){ animPrepare(); drawAnim(); }
+function easeIO(t){ return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2; }
+function buildCaption(){ const d=ANIM.data; if(!d) return; let s=d.ftex+' = ';
+  s+=d.texs.map((it,i)=>{ const col=i<ANIM.k?d.cols[i]:(i===ANIM.k?'#ffffff':'#56657a'); const body=`\\textcolor{${col}}{${it.tex}}`; return i===0?(it.neg?`\\textcolor{${col}}{-}`:'')+body:(it.neg?' - ':' + ')+body; }).join('');
+  $('animCap').innerHTML=tex(s,true); }
+function drawAnim(){ const cv=$('animCanvas'); const d=ANIM.data; if(!d) return;
+  if(ANIM.mode==='build'){
+    if(ANIM.capK!==ANIM.k){ ANIM.capK=ANIM.k; buildCaption(); }
+    const K=d.comps.length, k=Math.min(ANIM.k,K-1), lam=easeIO(ANIM.lam);
+    const S=x=>{ let s=0; for(let i=0;i<k;i++) s+=d.comps[i](x); return s+lam*d.comps[k](x); };
+    const fns=[{f:d.f,color:'#D5B66B',w:2,dash:[8,6],alpha:.55}];
+    for(let i=0;i<k;i++) fns.push({f:d.comps[i],color:d.cols[i],w:1.4,alpha:.35});
+    fns.push({f:x=>lam*d.comps[k](x),color:d.cols[k],w:2,alpha:.95,dash:[5,4]});
+    fns.push({f:S,color:'#F3F1EB',w:3.2,glow:ANIM.k>=K-1&&ANIM.lam>=1?22:12});
+    drawPlot(cv,{dark:true,x0:d.x0,x1:d.x1,y0:d.y0,y1:d.y1,poles:d.poles,fns,extra:(ctx,X,Y,w,h)=>{
+      const xs=d.x0+(d.x1-d.x0)*((performance.now()/2600)%1); const yv=S(xs);
+      if(isFinite(yv)&&yv>d.y0&&yv<d.y1){ ctx.shadowColor='#D5B66B'; ctx.shadowBlur=20; ctx.fillStyle='#D5B66B'; ctx.beginPath(); ctx.arc(X(xs),Y(yv),5,0,7); ctx.fill(); ctx.shadowBlur=0; }
+      ctx.fillStyle='rgba(243,241,235,.75)'; ctx.font='13px Manrope'; ctx.textAlign='left';
+      ctx.fillText(ANIM.k>=K-1&&ANIM.lam>=1?'✓ Сума простих дробів збіглася з f(x)':`Додаємо доданок ${k+1} з ${K}`,52,30); }});
+  } else {
+    const {f,x0,x1,Fs,N}=d; const xc=x0+(x1-x0)*easeIO(Math.min(1,ANIM.ax)); const Fi=x=>{ const i=Math.round((x-x0)/(x1-x0)*N); return Fs[Math.max(0,Math.min(N,i))]; };
+    let fmin=Infinity,fmax=-Infinity,Fmin=Infinity,Fmax=-Infinity; for(let i=0;i<=200;i++){ const x=x0+(x1-x0)*i/200; fmin=Math.min(fmin,f(x)); fmax=Math.max(fmax,f(x)); const F=Fi(x); Fmin=Math.min(Fmin,F); Fmax=Math.max(Fmax,F); }
+    const lo=Math.min(fmin,Fmin,0), hi=Math.max(fmax,Fmax,0), pd=(hi-lo)*.15;
+    const slope=f(xc), Fc=Fi(xc);
+    if(ANIM.capK!==-2){ ANIM.capK=-2; $('animCap').innerHTML=tex(d.tex+R`\qquad F(x)=\int_{${x0}}^{x}f(t)\,dt+C,\quad F'(x)=f(x)`,true); }
+    drawPlot(cv,{dark:true,x0,x1,y0:lo-pd,y1:hi+pd,fill:{f,a:x0,b:xc,color:'rgba(111,179,194,.28)'},fns:[
+      {f,color:'#6FB3C2',w:2.6},{f:Fi,color:'#D5B66B',w:3,xmax:xc,glow:12},
+      {f:x=>Fc+slope*(x-xc),color:'#D79AA6',w:1.6,dash:[6,5],xmin:xc-(x1-x0)*.12,xmax:xc+(x1-x0)*.12}],
+      extra:(ctx,X,Y)=>{ ctx.shadowColor='#D5B66B'; ctx.shadowBlur=18; ctx.fillStyle='#D5B66B'; ctx.beginPath(); ctx.arc(X(xc),Y(Fc),6,0,7); ctx.fill(); ctx.shadowBlur=0;
+        ctx.strokeStyle='rgba(243,241,235,.35)'; ctx.setLineDash([3,4]); ctx.beginPath(); ctx.moveTo(X(xc),Y(f(xc))); ctx.lineTo(X(xc),Y(Fc)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle='rgba(243,241,235,.85)'; ctx.font='13px Manrope'; ctx.textAlign='left';
+        ctx.fillText(`x = ${xc.toFixed(2)}   площа F(x) = ${Fc.toFixed(3)}   нахил дотичної = f(x) = ${slope.toFixed(3)}`,52,30);
+        ctx.fillStyle='#6FB3C2'; ctx.fillText('f(x)',52,50); ctx.fillStyle='#D5B66B'; ctx.fillText('F(x) — накопичена площа',90,50); }});
+  } }
+function animLoop(ts){ const dt=Math.min(.05,(ts-(ANIM.last||ts))/1000); ANIM.last=ts;
+  if(ANIM.visible&&ANIM.data){ if(ANIM.playing){ const sp=ANIM.speed;
+      if(ANIM.mode==='build'){ const K=ANIM.data.comps.length; if(ANIM.lam<1){ ANIM.lam=Math.min(1,ANIM.lam+dt*sp/1.5); } else if(ANIM.k<K-1){ ANIM.hold+=dt*sp; if(ANIM.hold>.45){ ANIM.k++; ANIM.lam=0; ANIM.hold=0; } } else { ANIM.hold+=dt*sp; if(ANIM.hold>3.2){ ANIM.k=0; ANIM.lam=0; ANIM.hold=0; } } }
+      else { ANIM.ax+=dt*sp/7; if(ANIM.ax>1.35) ANIM.ax=0; } }
+    drawAnim(); }
+  requestAnimationFrame(animLoop); requestAnimationFrame(labLoop); }
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t)); ANIM.mode=t.dataset.t; fillAnimSel(); animReset(); });
+$('animSel').onchange=animReset;
+$('animPlay').onclick=()=>{ ANIM.playing=!ANIM.playing; $('animPlay').textContent=ANIM.playing?'❚❚ Пауза':'▶ Грати'; };
+$('animRestart').onclick=animReset; $('animSpeed').oninput=e=>ANIM.speed=+e.target.value;
+
+/* =================== APPLIED: logistic =================== */
+function drawLog(){ const r=+$('lr').value, K=+$('lK').value; let P0=+$('lP').value; if(P0>=K){ P0=K-1; $('lP').value=P0; } $('lP').max=K-1;
+  $('lrV').textContent=r.toFixed(2); $('lKV').textContent=K; $('lPV').textContent=P0;
+  const c=(K-P0)/P0, T=Math.max(10,(Math.log(Math.max(c,1.0001))+5)/r*1.3); const P=t=>K/(1+c*Math.exp(-r*t)); const ti=Math.log(c)/r;
+  $('logFormula').innerHTML=tex(R`P(t)=\frac{${K}}{1+${(+c.toFixed(3))}\,e^{-${r.toFixed(2)}\,t}},\qquad t_{\text{перегину}}=\frac{\ln ${(+c.toFixed(3))}}{${r.toFixed(2)}}\approx ${ti>0?ti.toFixed(2):'—'}`,true);
+  drawPlot($('logCanvas'),{x0:0,x1:T,y0:-K*.05,y1:K*1.15,fill:{f:P,a:0,b:T,color:'rgba(31,82,96,.07)'},fns:[{f:()=>K,color:'#D5B66B',w:2,dash:[7,5]},{f:P,color:'#1F5260',w:3.2}],extra:(ctx,X,Y)=>{ if(ti>0&&ti<T){ ctx.fillStyle='#B5838D'; ctx.shadowColor='#B5838D'; ctx.shadowBlur=12; ctx.beginPath(); ctx.arc(X(ti),Y(K/2),6,0,7); ctx.fill(); ctx.shadowBlur=0; } }}); }
+['lr','lK','lP'].forEach(id=>$(id).addEventListener('input',drawLog));
+
+/* =================== EXAMPLES =================== */
+const EX=[
+ {tag:'Заміна',title:'Внесення під знак диференціала',sub:['atan','','-1','cos x',0,2.5],q:R`\int\frac{\sin x}{1+\cos^2x}\,dx`,steps:[
+   R`Помічаємо, що \(\sin x\,dx=-d(\cos x)\). Позначимо \(u=\cos x\).`,
+   R`\[\int\frac{\sin x\,dx}{1+\cos^2x}=-\int\frac{du}{1+u^2}=-\arctg u+C.\]`],ans:R`\[-\arctg(\cos x)+C\]`},
+ {tag:'Частинами',title:'Інтегрування частинами',parts:['ln x','x^2/2',0.3,2.5],q:R`\int x\ln x\,dx`,steps:[
+   R`Беремо \(u=\ln x\) (спрощується при диференціюванні) і \(dv=x\,dx\). Тоді \(du=\frac{dx}{x}\), \(v=\frac{x^2}{2}\).`,
+   R`\[\int x\ln x\,dx=\frac{x^2}{2}\ln x-\int\frac{x^2}{2}\cdot\frac{dx}{x}=\frac{x^2}{2}\ln x-\frac{x^2}{4}+C.\]`],ans:R`\[\frac{x^2}{2}\ln x-\frac{x^2}{4}+C\]`},
+ {tag:'Прості дроби',title:'Випадок I: різні дійсні корені',q:R`\int\frac{dx}{x^2-5x+6}`,lab:['1','x^2-5x+6'],steps:[
+   R`Розкладаємо знаменник: \(x^2-5x+6=(x-2)(x-3)\). Шаблон: \(\frac{1}{(x-2)(x-3)}=\frac{A}{x-2}+\frac{B}{x-3}\).`,
+   R`Метод закривання: \(A=\frac{1}{2-3}=-1\), \(B=\frac{1}{3-2}=1\).`,
+   R`\[\int\Bigl(\frac{1}{x-3}-\frac{1}{x-2}\Bigr)dx=\ln|x-3|-\ln|x-2|+C.\]`],ans:R`\[\ln\left|\frac{x-3}{x-2}\right|+C\]`},
+ {tag:'Прості дроби',title:'Випадок II: кратний дійсний корінь',q:R`\int\frac{x^2+1}{(x-1)^3(x+3)}\,dx`,lab:['x^2+1','(x-1)^3(x+3)'],steps:[
+   R`Шаблон: \(\frac{A}{x-1}+\frac{B}{(x-1)^2}+\frac{C}{(x-1)^3}+\frac{D}{x+3}\) — чотири невідомі, як і \(\deg Q=4\).`,
+   R`\(D=\frac{9+1}{(-4)^3}=-\frac{5}{32}\). Для кратного кореня зручно розкласти \(g(x)=\frac{x^2+1}{x+3}=x-3+\frac{10}{x+3}\) у точці \(1\): \(C=g(1)=\frac12\), \(B=g'(1)=1-\frac{10}{16}=\frac38\), \(A=\frac{g''(1)}{2}=\frac{10}{64}=\frac{5}{32}\).`,
+   R`Інтегруємо: \(\int\frac{dx}{(x-1)^2}=-\frac{1}{x-1}\), \(\int\frac{dx}{(x-1)^3}=-\frac{1}{2(x-1)^2}\).`],ans:R`\[\frac{5}{32}\ln\left|\frac{x-1}{x+3}\right|-\frac{3}{8(x-1)}-\frac{1}{4(x-1)^2}+C\]`},
+ {tag:'Прості дроби',title:'Випадок III: комплексні корені',q:R`\int\frac{dx}{x^3+1}`,lab:['1','x^3+1'],steps:[
+   R`\(x^3+1=(x+1)(x^2-x+1)\), дискримінант тричлена \(-3<0\). Шаблон: \(\frac{A}{x+1}+\frac{Mx+N}{x^2-x+1}\).`,
+   R`\(A=\frac{1}{1+1+1}=\frac13\). Із тотожності \(1=\frac13(x^2-x+1)+(Mx+N)(x+1)\): при \(x^2\) маємо \(M=-\frac13\), вільний член дає \(N=\frac23\).`,
+   R`\[-\frac13\int\frac{x-2}{x^2-x+1}dx=-\frac16\ln(x^2-x+1)+\frac12\int\frac{dx}{(x-\frac12)^2+\frac34}=-\frac16\ln(x^2-x+1)+\frac{1}{\sqrt3}\arctg\frac{2x-1}{\sqrt3}.\]`],ans:R`\[\frac13\ln|x+1|-\frac16\ln(x^2-x+1)+\frac{1}{\sqrt3}\arctg\frac{2x-1}{\sqrt3}+C\]`},
+ {tag:'Прості дроби',title:'Випадок IV: рекурентна формула',q:R`\int\frac{dx}{(x^2+1)^2}`,steps:[
+   R`Тут \(t=x\), \(a=1\), \(m=1\) у формулі \(I_{m+1}=\frac{t}{2ma^2(t^2+a^2)^m}+\frac{2m-1}{2ma^2}I_m\).`,
+   R`\[I_2=\frac{x}{2(x^2+1)}+\frac12I_1=\frac{x}{2(x^2+1)}+\frac12\arctg x+C.\]`],ans:R`\[\frac{x}{2(x^2+1)}+\frac12\arctg x+C\]`},
+ {tag:'Остроградський',title:'Той самий інтеграл — методом Остроградського',q:R`\int\frac{dx}{(x^2+1)^2}`,og:['1','(x^2+1)^2'],steps:[
+   R`\(Q_1=\text{НСД}(Q,Q')=x^2+1\), \(Q_2=x^2+1\). Шукаємо \(\int\frac{dx}{(x^2+1)^2}=\frac{Ax+B}{x^2+1}+\int\frac{Cx+D}{x^2+1}dx\).`,
+   R`Диференціюємо: \(1=A(x^2+1)-2x(Ax+B)+(Cx+D)(x^2+1)\). Порівнюємо коефіцієнти: \(x^3\colon C=0\); \(x^2\colon -A+D=0\); \(x\colon -2B+C=0\); \(x^0\colon A+D=1\).`,
+   R`Отже \(A=D=\frac12\), \(B=C=0\). Рекурентна формула не знадобилася!`],ans:R`\[\frac{x}{2(x^2+1)}+\frac12\arctg x+C\]`},
+ {tag:'Остроградський',title:'Два кратні дійсні корені',q:R`\int\frac{dx}{x^2(x+1)^2}`,og:['1','x^2(x+1)^2'],steps:[
+   R`\(Q_1=x(x+1)\), \(Q_2=x(x+1)\), \(H=\frac{Q_2Q_1'}{Q_1}=2x+1\). Шукаємо \(\frac{Ax+B}{x^2+x}+\int\frac{Cx+D}{x^2+x}dx\).`,
+   R`\(1=A(x^2+x)-(Ax+B)(2x+1)+(Cx+D)(x^2+x)\Rightarrow C=0,\ D=A,\ D=2B,\ -B=1\). Отже \(B=-1\), \(A=D=-2\).`,
+   R`\[\int\frac{-2\,dx}{x(x+1)}=-2\int\Bigl(\frac1x-\frac1{x+1}\Bigr)dx=2\ln\left|\frac{x+1}{x}\right|.\]`],ans:R`\[-\frac{2x+1}{x(x+1)}+2\ln\left|\frac{x+1}{x}\right|+C\]`},
+ {tag:'Біном',title:'Біном, випадок 1 (p ціле)',q:R`\int\frac{\sqrt{x}}{(1+\sqrt[3]{x})^2}\,dx`,bin:['1/2','1/3','-2','1','1'],steps:[
+   R`\(m=\frac12\), \(n=\frac13\), \(p=-2\in\mathbb Z\). Спільний знаменник \(m\) і \(n\): \(s=6\), заміна \(x=t^6\), \(dx=6t^5dt\).`,
+   R`\[\int\frac{t^3\cdot6t^5}{(1+t^2)^2}dt=6\int\frac{t^8\,dt}{(1+t^2)^2}=6\int\Bigl(t^4-2t^2+3-\frac{4}{t^2+1}+\frac{1}{(t^2+1)^2}\Bigr)dt.\]`,
+   R`Використовуючи \(I_2\) з прикладу 6: \(6\Bigl(\frac{t^5}{5}-\frac{2t^3}{3}+3t-\frac72\arctg t+\frac{t}{2(t^2+1)}\Bigr)\), де \(t=\sqrt[6]{x}\).`],ans:R`\[\frac65t^5-4t^3+18t-21\arctg t+\frac{3t}{t^2+1}+C,\quad t=\sqrt[6]{x}\]`},
+ {tag:'Біном',title:'Біном, випадок 2',q:R`\int x^3\sqrt{1+x^2}\,dx`,bin:['3','2','1/2','1','1'],steps:[
+   R`\(m=3\), \(n=2\), \(p=\frac12\): \(\frac{m+1}{n}=2\in\mathbb Z\). Заміна \(1+x^2=t^2\): \(x^2=t^2-1\), \(x\,dx=t\,dt\).`,
+   R`\[\int x^2\sqrt{1+x^2}\;x\,dx=\int(t^2-1)\,t\cdot t\,dt=\frac{t^5}{5}-\frac{t^3}{3}+C.\]`],ans:R`\[\frac{(1+x^2)^{5/2}}{5}-\frac{(1+x^2)^{3/2}}{3}+C\]`},
+ {tag:'Біном',title:'Біном, випадок 3',q:R`\int\frac{dx}{x^2\sqrt{(1+x^2)^3}}`,bin:['-2','2','-3/2','1','1'],steps:[
+   R`\(m=-2\), \(n=2\), \(p=-\frac32\): \(\frac{m+1}{n}=-\frac12\), \(\frac{m+1}{n}+p=-2\in\mathbb Z\). Заміна \(x^{-2}+1=t^2\) (для \(x>0\)).`,
+   R`Підінтегральний вираз: \(x^{-2}(1+x^2)^{-3/2}=x^{-5}t^{-3}\). Диференціюємо: \(-2x^{-3}dx=2t\,dt\Rightarrow dx=-tx^3dt\).`,
+   R`\[\int x^{-5}t^{-3}(-tx^3)\,dt=-\int\frac{t^2-1}{t^2}\,dt=-t-\frac1t+C,\quad t=\frac{\sqrt{1+x^2}}{x}.\]`],ans:R`\[-\frac{1+2x^2}{x\sqrt{1+x^2}}+C\]`},
+ {tag:'Біном',title:'Коли біном «не береться»',q:R`\int\sqrt{1+x^4}\,dx`,bin:['0','4','1/2','1','1'],steps:[
+   R`\(m=0\), \(n=4\), \(p=\frac12\). Перевіряємо: \(p\notin\mathbb Z\); \(\frac{m+1}{n}=\frac14\notin\mathbb Z\); \(\frac{m+1}{n}+p=\frac34\notin\mathbb Z\).`,
+   R`За теоремою Чебишова первісна не є елементарною функцією. Це довжина дуги кубічної параболи \(y=\frac{x^3}{3}\).`],ans:R`Первісна існує, але не виражається в елементарних функціях (лише еліптичні інтеграли або чисельні методи).`}];
+let exFilter='Усі';
+function renderEx(){ const tags=['Усі',...new Set(EX.map(e=>e.tag))];
+  $('exFilter').innerHTML=tags.map(t=>`<button class="chip ${t===exFilter?'on':''}" data-t="${t}">${t}</button>`).join('');
+  document.querySelectorAll('#exFilter .chip').forEach(c=>c.onclick=()=>{ exFilter=c.dataset.t; renderEx(); });
+  $('exList').innerHTML=EX.map((e,i)=>({e,i})).filter(o=>exFilter==='Усі'||o.e.tag===exFilter).map(({e,i})=>`
+   <div class="ex" id="ex${i}"><div class="ex-head"><div><span class="tag gold">${e.tag}</span><div class="ex-title">Приклад ${i+1}. ${e.title}</div></div>
+   <div class="row" style="flex:0 0 auto"><button class="btn small" data-a="next" data-i="${i}">Наступний крок →</button><button class="btn ghost small" data-a="all" data-i="${i}">Показати все</button>${e.lab||e.og||e.bin||e.sub||e.parts?`<button class="btn gold small" data-a="lab" data-i="${i}">У лабораторію</button>`:''}</div></div>
+   <div class="mathbox">\\[${e.q}\\]</div>
+   <div class="ex-steps">${e.steps.map(s=>`<div class="s">${s}</div>`).join('')}<div class="s ans"><b>Відповідь:</b> ${e.ans}</div></div></div>`).join('');
+  renderMath($('exList'));
+  $('exList').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i, box=$('ex'+i).querySelectorAll('.s'), e=EX[i];
+    if(b.dataset.a==='next'){ const h=[...box].find(s=>!s.classList.contains('show')); if(h) h.classList.add('show'); }
+    else if(b.dataset.a==='all'){ box.forEach(s=>s.classList.add('show')); }
+    else { if(e.sub){ $('sOuter').value=e.sub[0]; if(e.sub[1]) $('sAl').value=e.sub[1]; $('sK').value=e.sub[2]; $('sG').value=e.sub[3]; $('sA').value=e.sub[4]; $('sB').value=e.sub[5]; setHash('sub'); show('sub'); }
+      else if(e.parts){ $('uIn').value=e.parts[0]; $('vIn').value=e.parts[1]; $('prA').value=e.parts[2]; $('prB').value=e.parts[3]; setHash('parts'); show('parts'); }
+      else if(e.lab){ $('pfP').value=e.lab[0]; $('pfQ').value=e.lab[1]; setHash('pf'); show('pf'); }
+      else if(e.og){ $('ogP').value=e.og[0]; $('ogQ').value=e.og[1]; setHash('ostr'); show('ostr'); }
+      else if(e.bin){ ['bm','bn','bp','ba','bb'].forEach((id,k)=>$(id).value=e.bin[k]); setHash('binom'); show('binom'); } } }); }
+
+/* =================== QUIZ =================== */
+const QZ=[
+ {q:R`Скільки невідомих коефіцієнтів містить розклад дробу \(\dfrac{x^2+1}{(x-2)^3(x^2+4)^2}\) на прості дроби?`,o:['5','7','6','4'],a:1,e:R`Кількість невідомих дорівнює \(\deg Q=3+2\cdot2=7\): три коефіцієнти \(A_1,A_2,A_3\) і дві пари \((M_j,N_j)\).`},
+ {q:R`Який шаблон розкладу правильний для \(\dfrac{P(x)}{(x-1)(x^2+1)}\), \(\deg P<3\)?`,o:[R`\(\frac{A}{x-1}+\frac{B}{x^2+1}\)`,R`\(\frac{A}{x-1}+\frac{Bx+C}{x^2+1}\)`,R`\(\frac{A}{x-1}+\frac{B}{x+1}+\frac{C}{x-1}\)`,R`\(\frac{Ax+B}{x-1}+\frac{C}{x^2+1}\)`],a:1,e:R`Над незвідним квадратним тричленом стоїть лінійний числівник \(Mx+N\). Інакше коефіцієнтів (2) менше, ніж \(\deg Q=3\).`},
+ {q:R`Чому дорівнює \(\int\dfrac{dx}{(x-a)^k}\) при \(k\ge2\)?`,o:[R`\(\ln|x-a|^k+C\)`,R`\(-\frac{1}{(k-1)(x-a)^{k-1}}+C\)`,R`\(\frac{1}{(k+1)(x-a)^{k+1}}+C\)`,R`\(-\frac{k}{(x-a)^{k+1}}+C\)`],a:1,e:R`Це степенева функція: \(\int(x-a)^{-k}dx=\frac{(x-a)^{-k+1}}{-k+1}+C\).`},
+ {q:R`\(\int\dfrac{dx}{x^2+4x+13}=\ ?\)`,o:[R`\(\frac13\arctg\frac{x+2}{3}+C\)`,R`\(\arctg(x+2)+C\)`,R`\(\frac19\arctg\frac{x+2}{9}+C\)`,R`\(\ln(x^2+4x+13)+C\)`],a:0,e:R`Виділяємо повний квадрат: \(x^2+4x+13=(x+2)^2+9\), тоді \(\int\frac{dt}{t^2+3^2}=\frac13\arctg\frac t3\).`},
+ {q:R`Що спершу треба зробити з дробом \(\dfrac{x^4+2}{x^2-4}\)?`,o:['Одразу розкласти на прості дроби','Виділити цілу частину діленням многочленів','Застосувати метод Остроградського','Зробити заміну x = 2 sin t'],a:1,e:R`Дріб неправильний (\(4\ge2\)). Теорема про розклад стосується лише правильних дробів, тому спочатку \(\frac{x^4+2}{x^2-4}=x^2+4+\frac{18}{x^2-4}\).`},
+ {q:R`У методі Остроградського многочлен \(Q_1\) — це:`,o:[R`\(Q'\)`,R`\(\text{НСД}(Q,Q')\)`,R`\(Q/Q'\)`,R`добуток лінійних множників \(Q\)`],a:1,e:R`\(Q_1=\text{НСД}(Q,Q')\): кожен множник з кратністю \(k\) входить у нього з кратністю \(k-1\). Тоді \(Q_2=Q/Q_1\) має лише прості корені.`},
+ {q:R`Яка головна перевага методу Остроградського?`,o:['Він дає числове наближення інтеграла','Раціональну частину первісної знаходять алгебраїчно, без інтегрування дробів з кратними множниками','Він не потребує знаходження коефіцієнтів','Він працює для будь-яких ірраціональних функцій'],a:1,e:R`Невизначені коефіцієнти \(P_1,P_2\) знаходять з лінійної системи. Інтегрувати залишається лише \(P_2/Q_2\) з простими коренями — логарифми та арктангенси.`},
+ {q:R`Інтеграл \(\int x^m(a+bx^n)^p\,dx\) з раціональними \(m,n,p\) є елементарною функцією тоді і тільки тоді, коли:`,o:[R`\(m,n,p\) — цілі`,R`ціле хоча б одне з чисел \(p,\ \frac{m+1}{n},\ \frac{m+1}{n}+p\)`,R`\(m+n+p\) — ціле`,R`\(p>0\)`],a:1,e:R`Це теорема Чебишова (1853). Кожна з трьох умов має свою раціоналізуючу підстановку.`},
+ {q:R`Чи є елементарною первісна \(\int\sqrt{1+x^3}\,dx\)?`,o:['Так, випадок 1','Так, випадок 2','Так, випадок 3','Ні, жодна умова Чебишова не виконується'],a:3,e:R`\(m=0,\ n=3,\ p=\frac12\): \(p\notin\mathbb Z\), \(\frac{m+1}{n}=\frac13\), \(\frac13+\frac12=\frac56\). Жодне з чисел не ціле.`},
+ {q:R`Яку підстановку слід застосувати до \(\int\sqrt[3]{x}\sqrt{1+x^{2/3}}\,dx\)?`,o:[R`\(x=t^6\)`,R`\(1+x^{2/3}=t^2\)`,R`\(x^{-2/3}+1=t^2\)`,R`\(x=\sin t\)`],a:1,e:R`\(m=\frac13,\ n=\frac23,\ p=\frac12\): \(\frac{m+1}{n}=\frac{4/3}{2/3}=2\in\mathbb Z\) — випадок 2, \(a+bx^n=t^s\), \(s=2\).`},
+ {q:R`Формула інтегрування частинами:`,o:[R`\(\int u\,dv=uv+\int v\,du\)`,R`\(\int u\,dv=uv-\int v\,du\)`,R`\(\int u\,dv=u'v-\int uv'\,dx\)`,R`\(\int uv\,dx=\int u\,dx\cdot\int v\,dx\)`],a:1,e:R`Вона випливає з \((uv)'=u'v+uv'\). Геометрично: \(\int u\,dv+\int v\,du=u_2v_2-u_1v_1\).`},
+ {q:R`З яких «будівельних блоків» завжди складається первісна раціональної функції?`,o:['Раціональна функція, логарифми, арктангенси','Лише логарифми','Арксинуси та корені','Еліптичні інтеграли'],a:0,e:R`Це випливає з розкладу на прості дроби: типи I–IV дають саме раціональні функції, \(\ln\) та \(\arctg\).`}];
+const qState={};
+function renderQuiz(){ $('qList').innerHTML=QZ.map((q,i)=>`<div class="q" id="q${i}"><div class="qn">Питання ${i+1} з ${QZ.length}</div><div class="mathbox" style="margin:6px 0 4px">${q.q}</div>
+  ${q.o.map((o,j)=>`<label class="opt" data-i="${i}" data-j="${j}"><input type="radio" name="q${i}"> <span>${o}</span></label>`).join('')}<div class="expl">${q.e}</div></div>`).join('');
+  renderMath($('qList'));
+  $('qList').querySelectorAll('.opt').forEach(l=>l.addEventListener('click',()=>{ const i=+l.dataset.i, j=+l.dataset.j; if(qState[i]!=null) return; qState[i]=j;
+    const box=$('q'+i); box.querySelectorAll('.opt').forEach((o,k)=>{ if(k===QZ[i].a) o.classList.add('right'); else if(k===j) o.classList.add('wrong'); o.querySelector('input').disabled=true; });
+    box.querySelector('.expl').classList.add('show'); updScore(); })); updScore(); }
+function updScore(){ const done=Object.keys(qState).length, ok=Object.entries(qState).filter(([i,j])=>QZ[i].a===j).length;
+  $('qScore').textContent=`${ok} / ${QZ.length} правильних${done===QZ.length?(ok>=10?' — відмінно!':ok>=7?' — добре!':' — варто повторити теорію'):''}`; $('qBar').style.width=(ok/QZ.length*100)+'%'; }
+$('qReset').onclick=()=>{ for(const k in qState) delete qState[k]; renderQuiz(); };
+
+/* =================== init =================== */
+window.addEventListener('resize',()=>{ clearTimeout(window._rz); window._rz=setTimeout(()=>{ const a=document.querySelector('.panel.active'); if(!a) return; if(a.id==='sub') drawSub(); if(a.id==='parts') drawParts(); if(a.id==='pf') drawPF(); if(a.id==='ostr') drawOG(); if(a.id==='binom'){drawMap();drawBPlot();} if(a.id==='applied') drawLog(); },150); });
+window.addEventListener('hashchange',()=>{ try{ show(location.hash.slice(1)); }catch(e){} });
+function init(){ renderMath(document.querySelector('main')); showCase(0); renderEx(); renderQuiz(); fillAnimSel();
+  let h0='theory'; try{ h0=(location.hash||'#theory').slice(1); }catch(e){} show(h0); requestAnimationFrame(animLoop); requestAnimationFrame(labLoop); }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+</script>
+</body>
+</html>
